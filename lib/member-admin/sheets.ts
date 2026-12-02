@@ -90,8 +90,8 @@ const INTERACTION_HEADERS = [
   "Created At",
 ];
 const TEAM_INTEREST_HEADERS = [
-  "Submitted At", "Full Name", "Email", "Profile Link", "Location", "Area of Interest",
-  "About", "Ownership Example", "Why Pivotech / What to Explore", "Availability",
+  "Submitted At", "Name", "Email", "Profile Link", "Areas of Interest",
+  "About", "Curious About", "Would Love To Explore / Create", "Previously Built",
 ];
 
 function config() {
@@ -462,12 +462,11 @@ export type TeamInterestSubmission = {
   name: string;
   email: string;
   profile: string;
-  location: string;
-  interest: string;
+  interests: string;
   about: string;
-  ownership: string;
-  motivation: string;
-  availability: string;
+  curious: string;
+  contribute: string;
+  built: string;
 };
 
 async function ensureTeamInterestTab(spreadsheetId: string, tabName: string) {
@@ -480,7 +479,7 @@ async function ensureTeamInterestTab(spreadsheetId: string, tabName: string) {
       body: JSON.stringify({ requests: [{ addSheet: { properties: { title: tabName } } }] }),
     }, spreadsheetId);
   }
-  const headerRange = `'${escapedTab}'!A1:J1`;
+  const headerRange = `'${escapedTab}'!A1:I1`;
   const existing = await readRange(headerRange, spreadsheetId);
   if (!existing.length || !existing[0]?.[0]) {
     await sheetsRequest(`/values/${encodeURIComponent(headerRange)}?valueInputOption=RAW`, {
@@ -502,11 +501,11 @@ export async function appendTeamInterest(input: TeamInterestSubmission) {
   }
   const escapedTab = tabName.replace(/'/g, "''");
   await ensureTeamInterestTab(spreadsheetId, tabName);
-  await sheetsRequest(`/values/${encodeURIComponent(`'${escapedTab}'!A:J`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, {
+  await sheetsRequest(`/values/${encodeURIComponent(`'${escapedTab}'!A:I`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, {
     method: "POST",
     body: JSON.stringify({ values: [[
-      new Date().toISOString(), input.name, input.email, input.profile, input.location,
-      input.interest, input.about, input.ownership, input.motivation, input.availability,
+      new Date().toISOString(), input.name, input.email, input.profile, input.interests,
+      input.about, input.curious, input.contribute, input.built,
     ]] }),
   }, spreadsheetId);
 }

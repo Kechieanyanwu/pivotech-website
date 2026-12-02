@@ -1,33 +1,52 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { RoleId } from "@/content/core-team";
 
-type Props = { initialInterest: "strategy" | "growth" | "" };
+type Area = RoleId | "other";
+type Props = { initialInterests: RoleId[] };
 
-const emptyState = { name: "", email: "", profile: "", location: "", interest: "", about: "", ownership: "", motivation: "", contribution: "", availability: "", website: "" };
+const areas: { id: Area; label: string }[] = [
+  { id: "venture", label: "Innovation & Venture Building" },
+  { id: "media", label: "Media & Creative Direction" },
+  { id: "community", label: "Community & Experiences" },
+  { id: "other", label: "Something else" },
+];
 
-export default function InterestForm({ initialInterest }: Props) {
-  const [form, setForm] = useState({ ...emptyState, interest: initialInterest });
+const emptyText = { name: "", email: "", profile: "", about: "", curious: "", contribute: "", built: "", website: "" };
+type TextField = keyof typeof emptyText;
+
+export default function InterestForm({ initialInterests }: Props) {
+  const [form, setForm] = useState(emptyText);
+  const [interests, setInterests] = useState<Area[]>(initialInterests);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
-  const update = (field: keyof typeof emptyState, value: string) => setForm((previous) => ({ ...previous, [field]: value }));
+  const update = (field: TextField, value: string) => setForm((previous) => ({ ...previous, [field]: value }));
+  const toggle = (area: Area) =>
+    setInterests((previous) => (previous.includes(area) ? previous.filter((item) => item !== area) : [...previous, area]));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
+    if (interests.length === 0) {
+      setStatus("error");
+      setMessage("Choose at least one area you’re interested in.");
+      return;
+    }
     setStatus("sending");
     setMessage("");
     try {
       const response = await fetch("/api/team-interest", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, interests }),
       });
-      const result = await response.json() as { error?: string };
+      const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error || "We couldn’t send your response. Please try again.");
       setStatus("success");
-      setMessage("Thanks for sharing your interest. We’ll be in touch.");
-      setForm({ ...emptyState, interest: initialInterest });
+      setMessage("Thank you. We’ve got your note and we’ll be in touch.");
+      setForm(emptyText);
+      setInterests(initialInterests);
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "We couldn’t send your response. Please try again.");
@@ -39,19 +58,28 @@ export default function InterestForm({ initialInterest }: Props) {
     <form className="join-form" onSubmit={submit} aria-describedby="interest-privacy interest-status">
       <div className="join-form__top"><span>EXPRESS YOUR INTEREST</span><span>NO CV REQUIRED</span></div>
       <div className="join-form__grid">
-        <label className={fieldClass}>Full name <span aria-hidden="true">*</span><input required maxLength={120} autoComplete="name" value={form.name} onChange={(event) => update("name", event.target.value)} /></label>
-        <label className={fieldClass}>Email address <span aria-hidden="true">*</span><input required type="email" maxLength={254} autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} /></label>
-        <label className={`${fieldClass} join-form__wide`}>LinkedIn, personal website or portfolio <span className="join-optional">(optional)</span><input type="url" maxLength={500} autoComplete="url" placeholder="https://" value={form.profile} onChange={(event) => update("profile", event.target.value)} /></label>
-        <label className={fieldClass}>Current location <span className="join-optional">(optional)</span><input maxLength={100} autoComplete="address-level2" placeholder="City or region" value={form.location} onChange={(event) => update("location", event.target.value)} /></label>
-        <label className={fieldClass}>Area you’re interested in <span aria-hidden="true">*</span><select required value={form.interest} onChange={(event) => update("interest", event.target.value)}><option value="">Choose an area</option><option value="strategy">Strategy &amp; Ecosystem Development</option><option value="growth">Growth &amp; Community</option><option value="both">Both areas</option><option value="other">Another way to contribute</option></select></label>
-        <label className={`${fieldClass} join-form__wide`}>Tell us a little about yourself and what you’re doing now <span aria-hidden="true">*</span><textarea required maxLength={2400} rows={4} value={form.about} onChange={(event) => update("about", event.target.value)} /></label>
-        <label className={`${fieldClass} join-form__wide`}>Tell us about something you’ve built, created, led or taken ownership of. What was your contribution? <span aria-hidden="true">*</span><textarea required maxLength={2400} rows={4} value={form.ownership} onChange={(event) => update("ownership", event.target.value)} /></label>
-        <label className={`${fieldClass} join-form__wide`}>What interests you about Pivotech, and what would you love to explore or create here? <span aria-hidden="true">*</span><textarea required maxLength={2400} rows={4} value={form.motivation} onChange={(event) => update("motivation", event.target.value)} /></label>
-        <label className={`${fieldClass} join-form__wide`}>What does your availability look like at the moment? <span className="join-optional">(optional)</span><textarea maxLength={1000} rows={3} placeholder="We haven’t set a fixed time commitment." value={form.availability} onChange={(event) => update("availability", event.target.value)} /></label>
+        <label className={fieldClass}><span className="join-field__label">Name <span aria-hidden="true">*</span></span><input required maxLength={120} autoComplete="name" value={form.name} onChange={(event) => update("name", event.target.value)} /></label>
+        <label className={fieldClass}><span className="join-field__label">Email <span aria-hidden="true">*</span></span><input required type="email" maxLength={254} autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} /></label>
+        <label className={`${fieldClass} join-form__wide`}><span className="join-field__label">LinkedIn or portfolio <span className="join-optional">(optional)</span></span><input type="url" maxLength={500} autoComplete="url" placeholder="https://" value={form.profile} onChange={(event) => update("profile", event.target.value)} /></label>
+        <fieldset className="ct-areas join-form__wide">
+          <legend className="join-field__label ct-areas__legend">Area(s) of interest <span aria-hidden="true">*</span> <span className="join-optional">(choose any)</span></legend>
+          <div className="ct-areas__grid">
+            {areas.map((area) => (
+              <label key={area.id} className={`ct-area${interests.includes(area.id) ? " ct-area--on" : ""}`}>
+                <input type="checkbox" name="interests" value={area.id} checked={interests.includes(area.id)} onChange={() => toggle(area.id)} />
+                <span>{area.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className={`${fieldClass} join-form__wide`}><span className="join-field__label">Tell us a little about yourself <span aria-hidden="true">*</span></span><textarea required maxLength={2400} rows={3} value={form.about} onChange={(event) => update("about", event.target.value)} /></label>
+        <label className={`${fieldClass} join-form__wide`}><span className="join-field__label">What are you curious about at the moment? <span aria-hidden="true">*</span></span><textarea required maxLength={2400} rows={3} value={form.curious} onChange={(event) => update("curious", event.target.value)} /></label>
+        <label className={`${fieldClass} join-form__wide`}><span className="join-field__label">What would you love to explore, create or contribute through Pivotech? <span aria-hidden="true">*</span></span><textarea required maxLength={2400} rows={3} value={form.contribute} onChange={(event) => update("contribute", event.target.value)} /></label>
+        <label className={`${fieldClass} join-form__wide`}><span className="join-field__label">Something you’ve built, created or taken ownership of <span className="join-optional">(optional, links welcome)</span></span><textarea maxLength={2400} rows={3} value={form.built} onChange={(event) => update("built", event.target.value)} /></label>
         <div className="join-honeypot" aria-hidden="true"><label>Leave this field empty<input tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => update("website", event.target.value)} /></label></div>
       </div>
       <p id="interest-privacy" className="join-form__privacy">We’ll use your answers to consider how we might build together and to contact you about your expression of interest. Please share only information you’re comfortable sending.</p>
-      <button className="join-button join-button--primary join-form__submit" disabled={status === "sending"} type="submit">{status === "sending" ? "Sending…" : "Send your interest"} <span aria-hidden="true">→</span></button>
+      <button className="join-button join-button--primary join-form__submit" disabled={status === "sending"} type="submit">{status === "sending" ? "Sending…" : "Start the conversation"} <span aria-hidden="true">→</span></button>
       <p id="interest-status" className={`join-form__status join-form__status--${status}`} role="status" aria-live="polite">{message}</p>
     </form>
   );

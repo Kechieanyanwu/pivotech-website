@@ -8,12 +8,11 @@ const schema = z.object({
   name: z.string().trim().min(1, "Enter your name.").max(120),
   email: z.email("Enter a valid email address.").max(254),
   profile: z.union([z.literal(""), z.url("Enter a valid web address, including https://.").max(500)]),
-  location: z.string().trim().max(100),
-  interest: z.enum(["strategy", "growth", "both", "other"]),
+  interests: z.array(z.enum(["venture", "media", "community", "other"], "Choose an area from the list.")).min(1, "Choose at least one area you’re interested in.").max(4),
   about: z.string().trim().min(1, "Tell us a little about yourself.").max(2400),
-  ownership: z.string().trim().min(1, "Tell us about something you have taken ownership of.").max(2400),
-  motivation: z.string().trim().min(1, "Tell us what interests you about Pivotech.").max(2400),
-  availability: z.string().trim().max(1000),
+  curious: z.string().trim().min(1, "Tell us what you’re curious about at the moment.").max(2400),
+  contribute: z.string().trim().min(1, "Tell us what you’d love to explore, create or contribute.").max(2400),
+  built: z.string().trim().max(2400),
   website: z.string().max(500).optional(),
 });
 
@@ -74,12 +73,11 @@ export async function POST(request: Request) {
     name: parsed.data.name,
     email: parsed.data.email,
     profile: parsed.data.profile,
-    location: parsed.data.location,
-    interest: parsed.data.interest,
+    interests: [...new Set(parsed.data.interests)].join(", "),
     about: parsed.data.about,
-    ownership: parsed.data.ownership,
-    motivation: parsed.data.motivation,
-    availability: parsed.data.availability,
+    curious: parsed.data.curious,
+    contribute: parsed.data.contribute,
+    built: parsed.data.built,
   };
   try {
     await appendTeamInterest(submission);

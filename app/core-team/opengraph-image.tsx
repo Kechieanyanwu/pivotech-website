@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Build with us — Help shape the next chapter of Pivotech";
+export const alt = "Build with us — There’s a world of interesting things waiting to be built";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,10 +14,10 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 900, position: "relative" }}>
           <div style={{ color: "#e2ae63", fontFamily: "Georgia, serif", fontSize: 116, letterSpacing: "-0.06em", lineHeight: 0.92 }}>Build with us.</div>
-          <div style={{ color: "rgba(244,238,225,0.78)", fontFamily: "Georgia, serif", fontSize: 42, marginTop: 28 }}>Help shape the next chapter of Pivotech.</div>
+          <div style={{ color: "rgba(244,238,225,0.78)", fontFamily: "Georgia, serif", fontSize: 42, lineHeight: 1.15, marginTop: 28 }}>There’s a world of interesting things waiting to be built.</div>
         </div>
         <div style={{ borderTop: "1px solid rgba(244,238,225,0.25)", color: "rgba(244,238,225,0.62)", display: "flex", fontSize: 19, justifyContent: "space-between", paddingTop: 18 }}>
-          <span>London ↔ Lagos ↔ everywhere</span><span>Curiosity into creation ↗</span>
+          <span>I wonder what we could build · There’s a fascinating story here · These people should meet</span>
         </div>
         <div style={{ border: "1px solid rgba(244,238,225,0.12)", borderRadius: "50%", height: 470, position: "absolute", right: -84, top: 74, width: 470 }} />
         <div style={{ border: "1px solid rgba(244,238,225,0.09)", borderRadius: "50%", height: 350, position: "absolute", right: -24, top: 134, width: 350 }} />
