@@ -50,14 +50,12 @@ export default async function Nav() {
         </div>
 
         {/* CTA */}
-        <a
-          href={settings.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href="/join"
           className="font-sans font-semibold text-[15px] text-beige bg-blue px-[18px] py-[9px] rounded-lg hover:bg-blue/90 transition-colors"
         >
-          Join →
-        </a>
+          Join the team <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </nav>
   );

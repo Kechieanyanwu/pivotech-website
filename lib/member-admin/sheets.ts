@@ -89,6 +89,10 @@ const INTERACTION_HEADERS = [
   "Follow-up status",
   "Created At",
 ];
+const TEAM_INTEREST_HEADERS = [
+  "Submitted At", "Full Name", "Email", "Profile Link", "Location", "Area of Interest",
+  "About", "Ownership Example", "Why Pivotech / What to Explore", "Availability",
+];
 
 function config() {
   const spreadsheetId = process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
@@ -452,4 +456,57 @@ export async function appendMemberInteraction(
       }),
     },
   );
+}
+
+export type TeamInterestSubmission = {
+  name: string;
+  email: string;
+  profile: string;
+  location: string;
+  interest: string;
+  about: string;
+  ownership: string;
+  motivation: string;
+  availability: string;
+};
+
+async function ensureTeamInterestTab(spreadsheetId: string, tabName: string) {
+  const escapedTab = tabName.replace(/'/g, "''");
+  const metadata = await sheetsRequest<SpreadsheetMetadata>("?fields=sheets.properties.title", { method: "GET" }, spreadsheetId);
+  const titles = (metadata.sheets || []).map((sheet) => sheet.properties?.title || "");
+  if (!titles.includes(tabName)) {
+    await sheetsRequest(":batchUpdate", {
+      method: "POST",
+      body: JSON.stringify({ requests: [{ addSheet: { properties: { title: tabName } } }] }),
+    }, spreadsheetId);
+  }
+  const headerRange = `'${escapedTab}'!A1:J1`;
+  const existing = await readRange(headerRange, spreadsheetId);
+  if (!existing.length || !existing[0]?.[0]) {
+    await sheetsRequest(`/values/${encodeURIComponent(headerRange)}?valueInputOption=RAW`, {
+      method: "PUT",
+      body: JSON.stringify({ values: [TEAM_INTEREST_HEADERS] }),
+    }, spreadsheetId);
+  }
+}
+
+export async function appendTeamInterest(input: TeamInterestSubmission) {
+  const spreadsheetId = process.env.GOOGLE_TEAM_INTERESTS_SPREADSHEET_ID?.trim();
+  const tabName = process.env.GOOGLE_TEAM_INTERESTS_SHEET_NAME?.trim() || "Expressions of Interest";
+  if (!spreadsheetId) {
+    throw new Error("The interest form is not ready to receive responses yet. Please contact Pivotech on LinkedIn instead.");
+  }
+  const invalidSheetCharacters = ["[", "]", ":", "*", "?", "/", "\\"];
+  if (!tabName || tabName.length > 100 || invalidSheetCharacters.some((character) => tabName.includes(character))) {
+    throw new Error("The team interest sheet tab name is invalid.");
+  }
+  const escapedTab = tabName.replace(/'/g, "''");
+  await ensureTeamInterestTab(spreadsheetId, tabName);
+  await sheetsRequest(`/values/${encodeURIComponent(`'${escapedTab}'!A:J`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, {
+    method: "POST",
+    body: JSON.stringify({ values: [[
+      new Date().toISOString(), input.name, input.email, input.profile, input.location,
+      input.interest, input.about, input.ownership, input.motivation, input.availability,
+    ]] }),
+  }, spreadsheetId);
 }
