@@ -1,6 +1,7 @@
 import { defineField, defineType } from "sanity";
 import { defaultHomepage } from "../../content/homepage";
 import { defaultSettings, defaultPillars } from "../../content/community";
+import { newSiteTypes } from "./new-site";
 
 const copyField = (name: string, title: string, max: number) =>
   defineField({
@@ -97,6 +98,15 @@ export const schemaTypes = [
           title: `${name.charAt(0).toUpperCase() + name.slice(1)} URL`,
           type: "url",
           validation: (r) => r.required().uri({ scheme: ["https"] }),
+        }),
+      ),
+      ...["instagram", "youtube"].map((name) =>
+        defineField({
+          name,
+          title: `${name === "youtube" ? "YouTube" : "Instagram"} URL`,
+          type: "url",
+          description: "For the redesigned site's footer.",
+          validation: (r) => r.uri({ scheme: ["https"] }),
         }),
       ),
       defineField({
@@ -203,4 +213,5 @@ export const schemaTypes = [
       select: { title: "publicName", subtitle: "description", media: "image" },
     },
   }),
+  ...newSiteTypes,
 ];

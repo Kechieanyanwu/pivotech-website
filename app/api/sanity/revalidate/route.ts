@@ -20,6 +20,9 @@ export async function POST(request: NextRequest) {
         "eventAnnotation",
         "siteSettings",
         "communityProject",
+        "newHomepage",
+        "workWithUs",
+        "talk",
       ].includes(body._type)
     ) {
       return new Response("Unsupported content type", { status: 400 });

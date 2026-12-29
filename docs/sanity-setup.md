@@ -28,7 +28,7 @@ Studio's Presentation tool enables draft mode through `/api/draft-mode/enable`, 
 Create a webhook targeting `https://YOUR-WEBSITE/api/sanity/revalidate`, method POST, for create/update/delete of published content. Filter:
 
 ```groq
-_type in ["homepage", "eventAnnotation", "siteSettings", "communityProject"] && !(_id in path("drafts.**"))
+_type in ["homepage", "eventAnnotation", "siteSettings", "communityProject", "newHomepage", "workWithUs", "talk"] && !(_id in path("drafts.**"))
 ```
 
 Projection: `{_type}`. Keep draft events disabled. Generate a random signing secret and put the same value in the webhook secret setting and the website's server-only `SANITY_REVALIDATE_SECRET`. The handler rejects unsigned/invalid requests and unknown document types, then expires only the site-content cache. It does not accept a caller-selected URL/tag. The server queries Sanity directly (`useCdn: false`) to avoid CDN lag. Published content is also revalidated hourly as a backup; updates are request-driven, not a scheduled process.
@@ -68,3 +68,11 @@ Before publication, the content owner should verify community counts and the wor
 ## Local preview troubleshooting
 
 Keep both servers running: `npm run dev` serves the website at http://localhost:3000 and `npm run studio:dev` serves Studio at http://localhost:3333. Presentation embeds the website, so stopping the website server breaks the preview even while Studio still loads. Set `SANITY_STUDIO_PREVIEW_URL=http://localhost:3000`, restart Studio after changing it, and reopen Presentation. If Presentation retains the old port in its URL/address field, reset it to http://localhost:3000.
+
+## Redesigned site content
+
+`sanity/schemaTypes/new-site.ts` adds the content for the redesigned homepage and Work with us page: `newHomepage` and `workWithUs` (one document each) and `talk` (one per talk). The live site does not read them yet, so merging changes nothing visitors see.
+
+Event dates, titles and registration links still come from Luma, and the latest essay from Substack. Form responses never belong in this dataset.
+
+After deploying the Studio, the approved copy can be imported from its private file with `npx sanity dataset import <file> production --missing`. Keep that file out of this repository, which is public. Every document in it is a draft, so nothing becomes public until someone adds its photos in Studio and publishes it. Before publishing a talk, check the speaker is happy with their photo and description. Add the three new types to the webhook filter above.
