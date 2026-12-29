@@ -7,10 +7,16 @@ description: Apply Pivotech's existing brand and product design patterns to webs
 
 Use this skill when creating or editing member-facing or admin website UI.
 
-## Existing site language
+## Public site
 
-- Use the existing palette and typography defined in `app/globals.css`; the member admin uses warm beige `#f4eee1`, deep navy `#16203a`, blue `#2d4bd4`, light blue `#7fa0e8`, and restrained gold `#e2ae63`.
-- Use the site's Newsreader display face and Hanken Grotesk body face. Keep display copy editorial and concise.
+- The public site (`app/(site)`) uses the 2027 design. Colours, type sizes and spacing are in `app/(site)/tokens.css`; plain classes are in `app/(site)/site.css`; reusable parts are in `components/site`. Reuse them before adding anything.
+- Headlines are Roboto Serif at its narrow width, reading text is EB Garamond, labels and buttons are Hanken Grotesk. Use sentence case, square corners, thin rules, and one clear next step per section.
+- Photos come from Sanity only, never this public repository. Every section must look right without one.
+
+## Member area language
+
+- Use the existing palette and typography defined in `app/globals.css`: the member admin uses warm beige `#f4eee1`, deep navy `#16203a`, blue `#2d4bd4`, light blue `#7fa0e8`, and restrained gold `#e2ae63`.
+- Use the Newsreader display face and Hanken Grotesk body face. Keep display copy editorial and concise.
 - Prefer quiet borders, generous whitespace, clear labels, and useful empty/loading/error states over dense dashboard chrome.
 - The member area is an internal tool: make privacy status and the sign-out action visible without presenting it as public marketing content.
 

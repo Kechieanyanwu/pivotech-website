@@ -1,0 +1,67 @@
+/* Pivotech design tokens. Same names as the code syntax on the Figma variables.
+   Fonts: Roboto Serif needs its width axis (wdth 62), EB Garamond 400, Hanken Grotesk 500 and 600. */
+.site {
+  --palette-white: #ffffff;
+  --palette-paper: #f1efeb;
+  --palette-ink: #141414;
+  --palette-orange: #ff6a3d;
+  --palette-vermilion: #e0380b;
+  --palette-brick: #a82805;
+
+  --color-surface-page: var(--palette-white);
+  --color-surface-quiet: var(--palette-paper);
+  --color-surface-bold: var(--palette-orange);
+  --color-surface-dark: var(--palette-ink);
+  --color-surface-card: var(--palette-white);
+  --color-text-default: var(--palette-ink);
+  --color-text-on-dark: var(--palette-white);
+  --color-text-accent: var(--palette-vermilion);
+  --color-text-error: var(--palette-brick);
+  --color-line-default: var(--palette-ink);
+  --color-line-on-dark: var(--palette-white);
+  --color-line-error: var(--palette-brick);
+  --color-action-background: var(--palette-ink);
+  --color-action-text: var(--palette-white);
+  --color-field-background: var(--palette-white);
+
+  --font-headline: var(--font-roboto-serif), Georgia, serif; /* font-stretch 62%, weight 500, letter-spacing -0.025em */
+  --font-reading: var(--font-eb-garamond), Georgia, serif;
+  --font-label: var(--font-hanken-grotesk), system-ui, sans-serif;
+
+  /* Mobile size, how it grows, desktop size */
+  --text-poster: clamp(54px, 9vw, 128px);
+  --text-statement: clamp(52px, 6.5vw, 86px);
+  --text-section: clamp(40px, 5.6vw, 80px);
+  --text-title-large: clamp(34px, 3.4vw, 48px);
+  --text-title: clamp(28px, 2.6vw, 36px);
+  --text-title-small: 24px;
+  --text-lead: 25px;
+  --text-body: 21px;
+  --text-body-small: 19px;
+  --text-label: 17px;
+  --text-navigation: 17px;
+  --text-note: 15px;
+
+  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-20: 20px;
+  --space-28: 28px; --space-36: 36px; --space-48: 48px; --space-64: 64px;
+  --space-section: clamp(48px, 6vw, 80px);
+  --space-gutter: clamp(18px, 4vw, 56px);
+
+  --radius-none: 0;
+  --radius-pill: 99px;
+  --stroke-rule: 1.5px;
+  --stroke-focus: 3px;
+  --size-tap: 44px;
+  --size-button: 50px;
+  --size-icon-button: 52px;
+
+  --ease-open: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --time-statement: 0.7s;
+  --time-theme: 0.6s;
+}
+
+.site :focus-visible { outline: var(--stroke-focus) solid currentColor; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site { --time-statement: 0s; --time-theme: 0s; }
+}

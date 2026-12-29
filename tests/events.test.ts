@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseEvents, upcomingEvents, eventDate, eventTime, fallbackEvents } from "../lib/events";
+import { parseEvents, upcomingEvents, eventDate, eventLabel, eventTime, fallbackEvents } from "../lib/events";
 
 const calendar = (...events: string[]) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${events.join("\r\n")}\r\nEND:VCALENDAR`;
 const event = (fields: string) => `BEGIN:VEVENT\r\n${fields}\r\nEND:VEVENT`;
@@ -18,8 +18,9 @@ test("unfolds feed links and renders Lagos local time", () => {
 
 test("sorts events, expires Lagos before London and reaches empty state", () => {
   assert.deepEqual(upcomingEvents([...fallbackEvents].reverse(), new Date("2026-09-24")), fallbackEvents);
-  assert.deepEqual(upcomingEvents(fallbackEvents, new Date("2026-10-10")).map(e => e.city), ["London"]);
-  assert.equal(upcomingEvents(fallbackEvents, new Date("2026-11-20")).length, 0);
+  assert.deepEqual(upcomingEvents(fallbackEvents, new Date("2026-10-10")).map(e => e.city), ["London", "London"]);
+  assert.equal(upcomingEvents(fallbackEvents, new Date("2026-11-20")).length, 1);
+  assert.equal(upcomingEvents(fallbackEvents, new Date("2027-01-28")).length, 0);
   assert.equal(eventTime(fallbackEvents[1]), "18:30 GMT");
 });
 
@@ -50,4 +51,10 @@ test("empty calendar is valid; malformed and unsupported input fail for cached f
   assert.throws(() => parseEvents("<html>upstream error</html>"));
   assert.throws(() => parseEvents(calendar(event(`${lagos}\r\nRRULE:FREQ=WEEKLY`))));
   assert.throws(() => parseEvents(calendar(event("UID:bad\r\nSUMMARY:Bad\r\nDTSTART:20261009T180000"))));
+});
+
+test("event labels give the local weekday, and leave out a city we do not know", () => {
+  assert.equal(eventLabel(fallbackEvents[2]), "Wednesday 27 January, London");
+  const [unknown] = parseEvents(calendar(event("UID:new\r\nSUMMARY:Conversation\r\nDTSTART:20270127T183000Z")), {});
+  assert.equal(eventLabel(unknown), "Wednesday 27 January");
 });

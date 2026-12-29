@@ -13,11 +13,14 @@ export type CommunityEvent = {
   cancelled: boolean;
 };
 
+const UNKNOWN_CITY = "Location on Luma";
+
 // Luma's ICS omits city labels and original timezones. Only these annotations
 // are local; titles, dates, URLs and cancellations are supplied by Luma.
 export const eventLocations: Record<string, EventLocation> = {
   "evt-saS7WUGWgykJY89@events.lu.ma": { city: "Lagos", timeZone: "Africa/Lagos" },
   "evt-9EDg9heNICiH3YW@events.lu.ma": { city: "London", timeZone: "Europe/London" },
+  "evt-9ZomUjE3aj9mQ8C@events.lu.ma": { city: "London", timeZone: "Europe/London" },
 };
 
 export const fallbackEvents: CommunityEvent[] = [
@@ -34,6 +37,13 @@ export const fallbackEvents: CommunityEvent[] = [
     start: "2026-11-19T18:30:00.000Z", end: "2026-11-19T21:30:00.000Z",
     allDay: false, ...eventLocations["evt-9EDg9heNICiH3YW@events.lu.ma"],
     href: "https://luma.com/o79jxq6q", cancelled: false,
+  },
+  {
+    id: "evt-9ZomUjE3aj9mQ8C@events.lu.ma",
+    title: "Conversations with Technologists: Tinkering and Building",
+    start: "2027-01-27T18:30:00.000Z", end: "2027-01-27T21:30:00.000Z",
+    allDay: false, ...eventLocations["evt-9ZomUjE3aj9mQ8C@events.lu.ma"],
+    href: "https://luma.com/iu72i6gk", cancelled: false,
   },
 ];
 
@@ -65,7 +75,7 @@ export function parseEvents(source: string, locations: Record<string, EventLocat
     const description = String(component.getFirstPropertyValue("description") ?? "");
     const href = lumaUrl(String(component.getFirstPropertyValue("url") ?? ""))
       ?? lumaUrl(description.match(/https:\/\/(?:luma\.com|lu\.ma)\/[^\s<>]+/)?.[0] ?? "");
-    const location = locations[id] ?? { city: "Location on Luma", timeZone: "UTC" };
+    const location = locations[id] ?? { city: UNKNOWN_CITY, timeZone: "UTC" };
     const event: CommunityEvent = {
       id, title, start: startValue, end: endValue, allDay: start.isDate,
       ...location, href,
@@ -100,6 +110,15 @@ export function eventDate(event: CommunityEvent, short = false): string {
     timeZone: event.allDay ? "UTC" : event.timeZone,
     day: "numeric", month: short ? "short" : "long", ...(short ? {} : { year: "numeric" }),
   }).format(new Date(event.allDay ? `${event.start}T12:00:00Z` : event.start));
+}
+
+/** “Wednesday 27 January, London”. The city is left out until it is known. */
+export function eventLabel(event: CommunityEvent): string {
+  const date = new Intl.DateTimeFormat("en-GB", {
+    timeZone: event.allDay ? "UTC" : event.timeZone,
+    weekday: "long", day: "numeric", month: "long",
+  }).format(new Date(event.allDay ? `${event.start}T12:00:00Z` : event.start));
+  return event.city === UNKNOWN_CITY ? date : `${date}, ${event.city}`;
 }
 
 export function eventTime(event: CommunityEvent): string {

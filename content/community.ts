@@ -1,4 +1,10 @@
-import { CONVERSATIONS_LINK, LINKEDIN, SUBSTACK } from "@/app/config";
+import {
+  CONVERSATIONS_LINK,
+  INSTAGRAM,
+  LINKEDIN,
+  SUBSTACK,
+  YOUTUBE,
+} from "@/app/config";
 
 export const defaultPillars = [
   {
@@ -22,6 +28,8 @@ export const defaultSettings = {
   linkedin: LINKEDIN,
   substack: SUBSTACK,
   calendar: CONVERSATIONS_LINK,
+  instagram: INSTAGRAM,
+  youtube: YOUTUBE,
   stats: [
     { number: "47", label: "builders in the community" },
     { number: "3", label: "products shipped" },

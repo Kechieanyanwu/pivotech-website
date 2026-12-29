@@ -71,7 +71,7 @@ Keep both servers running: `npm run dev` serves the website at http://localhost:
 
 ## Redesigned site content
 
-`sanity/schemaTypes/new-site.ts` adds the content for the redesigned homepage and Work with us page: `newHomepage` and `workWithUs` (one document each) and `talk` (one per talk). The live site does not read them yet, so merging changes nothing visitors see.
+`sanity/schemaTypes/new-site.ts` adds the content for the redesigned homepage and Work with us page: `newHomepage` and `workWithUs` (one document each) and `talk` (one per talk). The site reads them through `lib/sanity/new-site-content.ts`. Until a page is published, or if it is unfinished, visitors see the approved words in `content/new-site.ts`. Photos and talks only ever come from Sanity: a missing photo leaves no gap, and the talks section stays hidden until one talk is published. The older `homepage` and `communityProject` types, and the figures in `siteSettings`, are no longer shown.
 
 Event dates, titles and registration links still come from Luma, and the latest essay from Substack. Form responses never belong in this dataset.
 
