@@ -453,3 +453,40 @@ export async function appendMemberInteraction(
     },
   );
 }
+
+/**
+ * Keeps each website form in its own tab, one row per answer. Answers are saved
+ * as plain text (RAW), so nothing a visitor types can run as a formula. The
+ * People tab is never changed from here.
+ */
+export async function appendWebsiteResponse(
+  tab: "Website: join us" | "Website: work with us",
+  answers: Record<string, string>,
+) {
+  const headers = ["Response ID", "Received at", ...Object.keys(answers)];
+  const lastColumn = String.fromCharCode(64 + headers.length);
+  if (!(await sheetTitles()).includes(tab))
+    await sheetsRequest(":batchUpdate", {
+      method: "POST",
+      body: JSON.stringify({
+        requests: [{ addSheet: { properties: { title: tab } } }],
+      }),
+    });
+  const existing = await readRange(`'${tab}'!A1:${lastColumn}1`);
+  if (!existing[0]?.[0])
+    await sheetsRequest(
+      `/values/${encodeURIComponent(`'${tab}'!A1:${lastColumn}1`)}?valueInputOption=RAW`,
+      { method: "PUT", body: JSON.stringify({ values: [headers] }) },
+    );
+  await sheetsRequest(
+    `/values/${encodeURIComponent(`'${tab}'!A:${lastColumn}`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        values: [
+          [randomUUID(), new Date().toISOString(), ...Object.values(answers)],
+        ],
+      }),
+    },
+  );
+}

@@ -25,6 +25,12 @@ export const settingsSchema = z.object({
   linkedin: httpsUrl,
   substack: httpsUrl,
   calendar: httpsUrl,
+  instagram: httpsUrl
+    .nullish()
+    .transform((value) => value ?? defaultSettings.instagram),
+  youtube: httpsUrl
+    .nullish()
+    .transform((value) => value ?? defaultSettings.youtube),
   stats: z.array(z.object({ number: text(20), label: text(100) })).max(8),
 });
 export const projectSchema = z

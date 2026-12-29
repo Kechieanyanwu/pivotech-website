@@ -9,6 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: 'https://pivotech.io/work-with-us',
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
       url: 'https://pivotech.io/submit',
       changeFrequency: 'monthly',
       priority: 0.7,

@@ -10,7 +10,7 @@ import { defaultSettings, defaultProjects } from "@/content/community";
 const query = `{
   "homepage": *[_type == "homepage" && _id == "homepage"][0]{heroTitle,heroAccent,heroIntro,heroAudience,eventIntro,pillars[]{verb,body},projectHeading},
   "annotations": *[_type == "eventAnnotation"]{eventUid,city,timeZone},
-  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{linkedin,substack,calendar,stats[]{number,label}},
+  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{linkedin,substack,calendar,instagram,youtube,stats[]{number,label}},
   "projects": *[_type == "communityProject" && visible != false] | order(displayOrder asc, _id asc){
     "id":_id, "name":select(stealth == true => "In stealth", publicName), description,status,"stealth":coalesce(stealth,false),
     "href":select(stealth == true => null, href),
@@ -27,7 +27,7 @@ const readPublished = unstable_cache(
     return normalizeContent(data);
   },
   [
-    "sanity-site-v2",
+    "sanity-site-v3",
     process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "",
     process.env.NEXT_PUBLIC_SANITY_DATASET ?? "",
   ],

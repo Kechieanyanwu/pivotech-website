@@ -3,6 +3,10 @@ export const LINKEDIN = "https://www.linkedin.com/company/pivotech-io/";
 export const CONVERSATIONS_LINK =
   "https://luma.com/calendar/cal-6mGTsM4VnBmQFal";
 
+export const INSTAGRAM = "https://www.instagram.com/pivotech.io";
+
+export const YOUTUBE = "https://www.youtube.com/@thenkechianyanwu";
+
 export const SUBSTACK = "https://pivotech.substack.com";
 
 export const TALK_FORM = {
