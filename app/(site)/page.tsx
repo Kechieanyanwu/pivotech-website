@@ -193,11 +193,23 @@ export default async function Home() {
           </div>
           {home.crowd && home.crowd.length > 0 && (
             <div className="crowd" aria-hidden="true">
-              {home.crowd.map((person) => (
+              {home.crowd.map((person) => {
+                // Sanity puts the size in the address, for example -575x760.webp.
+                const [, width, height] =
+                  person.url.match(/-(\d+)x(\d+)\.\w+$/) ?? [];
                 // Cut-outs keep their own shape, so they are not cropped to a frame.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={person.url} src={`${person.url}?h=620&auto=format`} alt="" loading="lazy" />
-              ))}
+                return (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={person.url}
+                    src={`${person.url}?h=620&auto=format`}
+                    width={width}
+                    height={height}
+                    alt=""
+                    loading="lazy"
+                  />
+                );
+              })}
             </div>
           )}
         </section>

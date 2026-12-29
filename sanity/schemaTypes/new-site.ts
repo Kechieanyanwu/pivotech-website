@@ -1,6 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
-// Content for the redesigned site. Nothing here is read by the live site yet.
+// Content for the public site, read by lib/sanity/new-site-content.ts.
 const HREF = /^(#[a-z][a-z0-9-]*|\/[a-z0-9/#-]*|https:\/\/\S+)$/;
 
 const line = (name: string, title: string, max = 120, description?: string) =>
