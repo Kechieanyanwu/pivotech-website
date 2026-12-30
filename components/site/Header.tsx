@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import SiteLink from "./SiteLink";
 
 const links = [
   { label: "What’s on", href: "/#on" },
@@ -23,18 +24,19 @@ export default function Header({ current }: { current?: string }) {
       </Link>
       <nav aria-label="Main">
         {links.map(({ label, href }) => (
-          <Link
+          <SiteLink
             key={href}
             href={href}
-            aria-current={href === current ? "page" : undefined}
+            className=""
+            current={href === current}
           >
             {label}
-          </Link>
+          </SiteLink>
         ))}
       </nav>
-      <Link href="/#join" className="button">
+      <SiteLink href="/#join" className="button">
         Join us
-      </Link>
+      </SiteLink>
     </header>
   );
 }
