@@ -1,13 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defaultNewHomepage, defaultWorkWithUs } from "../content/new-site";
 import {
+  defaultAboutPage,
+  defaultNewHomepage,
+  defaultWorkWithUs,
+} from "../content/new-site";
+import {
+  aboutPageSchema,
   newHomepageSchema,
   normalizeNewSite,
   talkEvent,
   workWithUsSchema,
 } from "../lib/sanity/new-site";
-import { enquirySchema, joinSchema, readForm } from "../lib/website-forms";
+import {
+  enquirySchema,
+  fieldNoteSchema,
+  joinSchema,
+  readForm,
+  talkOfferSchema,
+} from "../lib/website-forms";
 
 const image = "https://cdn.sanity.io/images/abc/production/photo-1000x750.jpg";
 const talk = {
@@ -29,12 +40,14 @@ const form = (values: Record<string, string>) => {
 test("the approved words follow the same rules as Sanity", () => {
   assert.ok(newHomepageSchema.safeParse(defaultNewHomepage).success);
   assert.ok(workWithUsSchema.safeParse(defaultWorkWithUs).success);
+  assert.ok(aboutPageSchema.safeParse(defaultAboutPage).success);
 });
 
 test("an empty Sanity shows the approved words, with no photos or talks", () => {
   const site = normalizeNewSite({ home: null, work: null, talks: [] });
   assert.equal(site.home, defaultNewHomepage);
   assert.equal(site.work, defaultWorkWithUs);
+  assert.equal(site.about, defaultAboutPage);
   assert.deepEqual(site.talks, []);
   assert.deepEqual(site.unfinished, []);
   assert.doesNotMatch(JSON.stringify(site), /"photo"|"crowd"/);
@@ -44,12 +57,13 @@ test("one unfinished page or talk never takes the others down", () => {
   const site = normalizeNewSite({
     home: { ...defaultNewHomepage, nowHeading: "Edited" },
     work: { heading: "Only a heading" },
+    about: { heading: "Only a heading" },
     talks: [talk, { ...talk, id: "talk-2", about: null }],
   });
   assert.equal(site.home.nowHeading, "Edited");
   assert.equal(site.work, defaultWorkWithUs);
   assert.deepEqual(site.talks.map(({ id }) => id), ["talk-1"]);
-  assert.deepEqual(site.unfinished, ["Work with us", "a talk"]);
+  assert.deepEqual(site.unfinished, ["Work with us", "About", "a talk"]);
 });
 
 test("photos keep their focus point and only come from Sanity", () => {
@@ -102,4 +116,22 @@ test("forms explain each problem and keep what was typed", () => {
   const enquiry = readForm(enquirySchema, form({ name: "Ada", email: "ada@example.com" }));
   assert.ok(!enquiry.ok);
   assert.deepEqual(Object.keys(enquiry.errors), ["build"]);
+});
+
+test("a talk offer needs a place, an idea and a reason, but not LinkedIn or slides", () => {
+  const offer = { name: "Ada", email: "ada@example.com", location: "Lagos", sharing: "A radio", why: "It sings" };
+  assert.ok(readForm(talkOfferSchema, form(offer)).ok);
+  const empty = readForm(talkOfferSchema, form({}));
+  assert.ok(!empty.ok);
+  assert.deepEqual(Object.keys(empty.errors).sort(), ["email", "location", "name", "sharing", "why"]);
+});
+
+test("a field note needs one of the themes", () => {
+  const note = { name: "Ada", email: "ada@example.com", note: "People want to meet" };
+  assert.ok(readForm(fieldNoteSchema, form({ ...note, theme: "money" })).ok);
+  for (const theme of ["", "constructor"]) {
+    const result = readForm(fieldNoteSchema, form({ ...note, theme }));
+    assert.ok(!result.ok);
+    assert.deepEqual(result.errors, { theme: "Choose the closest one" });
+  }
 });

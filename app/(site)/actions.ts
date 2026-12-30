@@ -3,11 +3,14 @@
 import {
   emptyForm,
   enquirySchema,
+  FIELD_NOTE_THEMES,
+  fieldNoteSchema,
   joinSchema,
   readForm,
+  talkOfferSchema,
   type FormState,
 } from "@/lib/website-forms";
-import { appendWebsiteResponse } from "@/lib/member-admin/sheets";
+import { appendWebsiteResponse, TALK_QUESTIONS } from "@/lib/member-admin/sheets";
 import { CONVERSATIONS_LINK } from "@/app/config";
 
 const sent = (message: string): FormState => ({
@@ -67,6 +70,54 @@ export async function joinPivotech(
       LinkedIn: linkedin,
       "Building, learning or geeking out over": building,
       "What they do and are good at": skills,
+    },
+    result.values,
+    thanks,
+  );
+}
+
+export async function offerTalk(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const thanks = "Thank you! We’ll read this properly and be in touch about your talk.";
+  if (form.get("website")) return sent(thanks); // Only bots see this field.
+  const result = readForm(talkOfferSchema, form);
+  if (!result.ok) return fix(result.values, result.errors);
+  const { data } = result;
+  return save(
+    "Website: give a talk",
+    {
+      [TALK_QUESTIONS.name]: data.name,
+      [TALK_QUESTIONS.email]: data.email,
+      [TALK_QUESTIONS.linkedin]: data.linkedin,
+      [TALK_QUESTIONS.location]: data.location,
+      [TALK_QUESTIONS.sharing]: data.sharing,
+      [TALK_QUESTIONS.why]: data.why,
+      [TALK_QUESTIONS.visuals]: data.visuals,
+    },
+    result.values,
+    thanks,
+  );
+}
+
+export async function shareFieldNote(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const thanks = "Thank you! We’ll read your note properly and be in touch.";
+  if (form.get("website")) return sent(thanks); // Only bots see this field.
+  const result = readForm(fieldNoteSchema, form);
+  if (!result.ok) return fix(result.values, result.errors);
+  const { name, email, theme, note, link } = result.data;
+  return save(
+    "Website: field notes",
+    {
+      Name: name,
+      Email: email,
+      Theme: FIELD_NOTE_THEMES[theme],
+      "What they’re researching, building or noticing": note,
+      Link: link,
     },
     result.values,
     thanks,

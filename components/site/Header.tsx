@@ -7,6 +7,8 @@ const links = [
   { label: "Themes", href: "/#themes" },
   { label: "Get inspired", href: "/#inspired" },
   { label: "Work with us", href: "/work-with-us" },
+  { label: "Give a talk", href: "/submit" },
+  { label: "About", href: "/about" },
 ];
 
 export default function Header({ current }: { current?: string }) {

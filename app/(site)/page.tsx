@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Carousel from "@/components/site/Carousel";
-import { JoinForm } from "@/components/site/Forms";
 import Header from "@/components/site/Header";
 import Picture from "@/components/site/Picture";
 import PreviewNotice from "@/components/site/PreviewNotice";
@@ -8,6 +7,7 @@ import SiteLink from "@/components/site/SiteLink";
 import Statements from "@/components/site/Statements";
 import TalkCard from "@/components/site/TalkCard";
 import Themes from "@/components/site/Themes";
+import WaysIn from "@/components/site/WaysIn";
 import { eventLabel } from "@/lib/events";
 import { getUpcomingEvents } from "@/lib/get-events";
 import { getLatestPosts } from "@/lib/get-posts";
@@ -43,13 +43,13 @@ export default async function Home() {
           <h1 className="hidden-words">
             Pivotech. {home.doorways.map(({ title }) => title).join(", ")}.
           </h1>
-          <Statements items={home.doorways} />
-          <div className="opening-end">
-            <p className="lead">{home.intro}</p>
+          <div className="opening-start">
+            <p>{home.intro}</p>
             <SiteLink href={home.introLink.href} className="button">
               {home.introLink.label}
             </SiteLink>
           </div>
+          <Statements items={home.doorways} />
         </section>
 
         <section id="on" className="section quiet gutter">
@@ -189,7 +189,7 @@ export default async function Home() {
               <h2 className="section-title">{home.joinHeading}</h2>
               <p className="lead">{home.joinBody}</p>
             </div>
-            <JoinForm />
+            <WaysIn />
           </div>
           {home.crowd && home.crowd.length > 0 && (
             <div className="crowd" aria-hidden="true">

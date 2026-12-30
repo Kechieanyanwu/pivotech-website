@@ -24,14 +24,12 @@ Validated entries use Next's persistent cache with hourly request-driven refresh
 
 The homepage shows only the newest essay.
 
-## Join us and Work with us forms
+## Website forms
 
-Answers are saved by `app/(site)/actions.ts` as plain text in the member spreadsheet, in two tabs of their own: “Website: join us” and “Website: work with us”. The tabs are created by the first answer. The People and raw export tabs are never touched, so moving someone into the member directory stays a deliberate step.
+The bottom of the homepage has three forms, one open at a time (`components/site/WaysIn.tsx`): Join us, Give a talk and Share a field note. Work with us has its own form, and `/submit` shows the same Give a talk form. Links open the right one: `#join`, `#give-a-talk`, `#field-note`, and `#field-note-relationships`, `#field-note-money` or `#field-note-home` to choose a theme as well.
+
+Answers are saved by `app/(site)/actions.ts` as plain text in the member spreadsheet, in tabs of their own: “Website: join us”, “Website: give a talk”, “Website: field notes” and “Website: work with us”. Each tab is created by its first answer. The People and raw export tabs are never touched, so moving someone into the member directory stays a deliberate step.
 
 They use the same Google settings as the member directory (`GOOGLE_SHEETS_*`), and the service account needs Editor access. Without them, people see a message that keeps their answers and points to Luma. Vercel previews never save anything. Nobody is notified automatically; Google Sheets’ own notification rules can do that. Answers are never logged. A hidden field catches simple bots; there is no rate limit.
 
-## Talk submissions
-
-`/submit` and `/submit?type=talk` embed the existing Google Forms speaker form. The fixed provider URL and direct fallback are in `app/config.ts`. The site does not store answers or infer submission success from iframe loading. Google handles validation and confirmation, and responses/notifications remain with the form owner.
-
-Desktop/mobile loading, keyboard access to the submit button and return navigation were checked without sending a response. Before launch, the form owner should coordinate a clearly marked test submission and verify receipt/notifications. Google Forms controls its own appearance and internal scrolling; changes to questions may require adjusting the iframe height. The form selector is deferred until a second approved form exists.
+Talk offers used to go to a Google form. The website saves them under the same questions, and the member directory lists both: the website’s first, then the earlier Google ones. The Google form itself is unchanged, so links already shared still work.

@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { defaultNewHomepage, defaultWorkWithUs } from "../../content/new-site";
+import {
+  defaultAboutPage,
+  defaultNewHomepage,
+  defaultWorkWithUs,
+} from "../../content/new-site";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optional = <T extends z.ZodType>(schema: T) =>
@@ -133,6 +137,29 @@ export const workWithUsSchema = z.object({
   closingLink: link,
 });
 
+export const aboutPageSchema = z.object({
+  heading: text(120),
+  intro: text(300),
+  photo: maybePhoto,
+  storyHeading: text(120),
+  story: z
+    .array(z.object({ title: text(80), body: text(300), photo: maybePhoto }))
+    .min(1)
+    .max(6),
+  beliefsHeading: text(120),
+  beliefs: z
+    .array(z.object({ title: text(80), body: text(200) }))
+    .min(1)
+    .max(6),
+  founderHeading: text(120),
+  founderBody: text(1200),
+  founderName: text(100),
+  founderPhoto: maybePhoto,
+  founderLink: link,
+  closingHeading: text(120),
+  closingLink: link,
+});
+
 export const talkSchema = z.object({
   id: text(150),
   speaker: text(100),
@@ -153,6 +180,7 @@ export type Photo = z.output<typeof photo>;
 export type SiteLink = z.output<typeof link>;
 export type NewHomepage = z.output<typeof newHomepageSchema>;
 export type WorkWithUs = z.output<typeof workWithUsSchema>;
+export type AboutPage = z.output<typeof aboutPageSchema>;
 export type Talk = z.output<typeof talkSchema>;
 
 /**
@@ -164,19 +192,23 @@ export function normalizeNewSite(value: unknown) {
     .object({
       home: z.unknown().optional(),
       work: z.unknown().optional(),
+      about: z.unknown().optional(),
       talks: z.array(z.unknown()).nullish(),
     })
     .parse(value);
   const home = newHomepageSchema.safeParse(data.home);
   const work = workWithUsSchema.safeParse(data.work);
+  const about = aboutPageSchema.safeParse(data.about);
   const talks = (data.talks ?? []).map((talk) => talkSchema.safeParse(talk));
   return {
     home: home.success ? home.data : defaultNewHomepage,
     work: work.success ? work.data : defaultWorkWithUs,
+    about: about.success ? about.data : defaultAboutPage,
     talks: talks.flatMap((talk) => (talk.success ? [talk.data] : [])),
     unfinished: [
       ...(data.home && !home.success ? ["New homepage"] : []),
       ...(data.work && !work.success ? ["Work with us"] : []),
+      ...(data.about && !about.success ? ["About"] : []),
       ...(talks.some((talk) => !talk.success) ? ["a talk"] : []),
     ],
   };

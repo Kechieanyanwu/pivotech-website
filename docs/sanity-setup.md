@@ -9,7 +9,7 @@ The project and production dataset are configured, the seven starting documents 
 - Luma: event titles, dates, end times, cancellation and registration links.
 - Sanity: homepage/ ecosystem copy, community projects, stats, public site links, and city/timezone annotations keyed by Luma feed UID.
 - Substack: articles, exposed through RSS.
-- Google Forms: talk submissions and notifications. Never store responses, private contacts or confidential project information in the public Sanity dataset.
+- The member spreadsheet: every website form, including talk offers. Never store responses, private contacts or confidential project information in the public Sanity dataset.
 
 ## Owner setup
 
@@ -28,7 +28,7 @@ Studio's Presentation tool enables draft mode through `/api/draft-mode/enable`, 
 Create a webhook targeting `https://YOUR-WEBSITE/api/sanity/revalidate`, method POST, for create/update/delete of published content. Filter:
 
 ```groq
-_type in ["homepage", "eventAnnotation", "siteSettings", "communityProject", "newHomepage", "workWithUs", "talk"] && !(_id in path("drafts.**"))
+_type in ["homepage", "eventAnnotation", "siteSettings", "communityProject", "newHomepage", "workWithUs", "aboutPage", "talk"] && !(_id in path("drafts.**"))
 ```
 
 Projection: `{_type}`. Keep draft events disabled. Generate a random signing secret and put the same value in the webhook secret setting and the website's server-only `SANITY_REVALIDATE_SECRET`. The handler rejects unsigned/invalid requests and unknown document types, then expires only the site-content cache. It does not accept a caller-selected URL/tag. The server queries Sanity directly (`useCdn: false`) to avoid CDN lag. Published content is also revalidated hourly as a backup; updates are request-driven, not a scheduled process.
@@ -61,7 +61,7 @@ A successful query returning zero visible projects hides the projects section. A
 
 Project documents have a public name/description, development or launched status, display order, visibility, optional HTTPS link and optional image with required alt text. Stealth presentation suppresses name/link/image in the rendered data, but the dataset is public: never store confidential names, descriptions or assets there. The image optimizer allows only the configured project's dataset on Sanity's image CDN.
 
-The site settings links control navigation/footer/calendar fallback destinations. They intentionally do not change the server's trusted Luma/RSS fetch URLs or replace the existing talk form. Changing publishers/providers requires a reviewed configuration change.
+The site settings links control navigation/footer/calendar fallback destinations. They intentionally do not change the server's trusted Luma/RSS fetch URLs. Changing publishers/providers requires a reviewed configuration change.
 
 Before publication, the content owner should verify community counts and the wording “Products launched from the community” against the cards currently marked “In development.” The migration preserves these claims rather than inventing replacements. Review stats and project status after each event, and check external links monthly. Live image upload, hide/reorder/publish workflows, and editor acceptance remain pending the real project.
 
@@ -71,7 +71,7 @@ Keep both servers running: `npm run dev` serves the website at http://localhost:
 
 ## Redesigned site content
 
-`sanity/schemaTypes/new-site.ts` adds the content for the redesigned homepage and Work with us page: `newHomepage` and `workWithUs` (one document each) and `talk` (one per talk). The site reads them through `lib/sanity/new-site-content.ts`. Until a page is published, or if it is unfinished, visitors see the approved words in `content/new-site.ts`. Photos and talks only ever come from Sanity: a missing photo leaves no gap, and the talks section stays hidden until one talk is published. The older `homepage` and `communityProject` types, and the figures in `siteSettings`, are no longer shown.
+`sanity/schemaTypes/new-site.ts` adds the content for the homepage, Work with us and About pages: `newHomepage`, `workWithUs` and `aboutPage` (one document each) and `talk` (one per talk). The site reads them through `lib/sanity/new-site-content.ts`. Until a page is published, or if it is unfinished, visitors see the approved words in `content/new-site.ts`. Photos and talks only ever come from Sanity: a missing photo leaves no gap, and the talks section stays hidden until one talk is published. The older `homepage` and `communityProject` types, and the figures in `siteSettings`, are no longer shown.
 
 Event dates, titles and registration links still come from Luma, and the latest essay from Substack. Form responses never belong in this dataset.
 
