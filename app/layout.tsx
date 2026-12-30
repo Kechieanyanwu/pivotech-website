@@ -27,23 +27,26 @@ const hankenGrotesk = localFont({
   display: "swap",
 });
 
-const title = "Pivotech: come and be inspired, and build something real";
-const description =
-  "Salons, build sessions and stories for curious and ambitious technologists and builders in London and Lagos.";
-
 export const metadata: Metadata = {
-  title,
-  description,
+  title: "Pivotech — Ambitious technologists. Impactful products.",
+  description:
+    "Pivotech is an ecosystem that brings ambitious technologists together to build impactful and commercially viable products.",
   metadataBase: new URL("https://pivotech.io"),
   openGraph: {
-    title,
-    description,
+    title: "Ambitious technologists. Impactful products.",
+    description:
+      "Pivotech brings ambitious technologists together to build impactful and commercially viable products.",
     url: "https://pivotech.io",
     siteName: "Pivotech",
     locale: "en_GB",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title, description },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ambitious technologists. Impactful products.",
+    description:
+      "Pivotech brings ambitious technologists together to build impactful and commercially viable products.",
+  },
 };
 
 export default function RootLayout({
