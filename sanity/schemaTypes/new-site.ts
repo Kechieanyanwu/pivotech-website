@@ -211,7 +211,6 @@ export const newHomepage = defineType({
         4,
       ),
       paragraph("intro", "What Pivotech is"),
-      link("introLink", "Button"),
     ]),
     ...inGroup("now", [
       line("nowHeading", "Heading"),

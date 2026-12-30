@@ -38,10 +38,6 @@ export const defaultNewHomepage: NewHomepage = {
     },
   ],
   intro: "Pivotech is the place to come to be inspired and turn an idea into something real, with other curious and ambitious technologists and builders.",
-  introLink: {
-    label: "Join us",
-    href: "#join",
-  },
   nowHeading: "What’s going on right now",
   salonBody: "Our flagship salon series. Come connect with other technologists, learn what people are building, and get inspired.",
   nowCards: [

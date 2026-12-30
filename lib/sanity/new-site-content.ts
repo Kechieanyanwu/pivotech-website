@@ -12,7 +12,7 @@ const photo = (name = "photo") =>
 const query = `{
   "home": *[_type == "newHomepage" && _id == "newHomepage"][0]{
     doorways[]{title, body, link, ${photo()}},
-    intro, introLink, nowHeading, salonBody, ${photo("salonPhoto")},
+    intro, nowHeading, salonBody, ${photo("salonPhoto")},
     nowCards[]{label, title, body, link, ${photo()}},
     themesHeading, themesIntro, themes[]{title, question, body, link, ${photo()}},
     talksHeading, talksIntro, inviteHeading, inviteBody, inviteLink, ${photo("invitePhoto")},
@@ -47,7 +47,7 @@ const readPublished = unstable_cache(
       ),
     ),
   [
-    "sanity-new-site-v2",
+    "sanity-new-site-v3",
     process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "",
     process.env.NEXT_PUBLIC_SANITY_DATASET ?? "",
   ],
