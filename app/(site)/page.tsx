@@ -43,12 +43,7 @@ export default async function Home() {
           <h1 className="hidden-words">
             Pivotech. {home.doorways.map(({ title }) => title).join(", ")}.
           </h1>
-          <div className="opening-start">
-            <p>{home.intro}</p>
-            <SiteLink href={home.introLink.href} className="button">
-              {home.introLink.label}
-            </SiteLink>
-          </div>
+          <p className="opening-start">{home.intro}</p>
           <Statements items={home.doorways} />
         </section>
 

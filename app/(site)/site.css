@@ -63,8 +63,7 @@ html:has(.site) { scroll-behavior: smooth; }
 .statement[data-open="true"] .statement-under { height: auto; padding-top: var(--space-12); visibility: visible; opacity: 1; }
 .statement[data-open="true"] { min-height: 236px; }
 .statement[data-open="true"][data-photo="true"] { min-height: clamp(330px, calc(620px - 22vw), 520px); }
-.opening-start { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; padding: clamp(16px, 2vw, 28px) 0 clamp(24px, 2.6vw, 36px); }
-.opening-start p { max-width: 54ch; font-size: clamp(25px, 2.3vw, 32px); line-height: 1.25; }
+.opening-start { max-width: 54ch; padding: clamp(16px, 2vw, 28px) 0 clamp(24px, 2.6vw, 36px); font-size: clamp(25px, 2.3vw, 32px); line-height: 1.25; }
 @media (max-width: 760px) {
   .statement[data-photo="true"] { grid-template-rows: auto 1fr; }
   .statement[data-open="false"] .statement-photo { display: none; }

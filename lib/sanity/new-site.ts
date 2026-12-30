@@ -47,7 +47,6 @@ export const newHomepageSchema = z.object({
     .min(1)
     .max(4),
   intro: text(300),
-  introLink: link,
   nowHeading: text(120),
   salonBody: text(300),
   salonPhoto: maybePhoto,

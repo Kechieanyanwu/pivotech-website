@@ -80,7 +80,7 @@ test("photos keep their focus point and only come from Sanity", () => {
 test("unsafe links are refused", () => {
   for (const href of ["javascript:alert(1)", "http://example.com", "//evil.com"]) {
     const site = normalizeNewSite({
-      home: { ...defaultNewHomepage, introLink: { label: "Go", href } },
+      home: { ...defaultNewHomepage, inviteLink: { label: "Go", href } },
     });
     assert.deepEqual(site.unfinished, ["New homepage"], href);
   }
