@@ -14,19 +14,19 @@ export const defaultNewHomepage: NewHomepage = {
       },
     },
     {
-      title: "We build",
-      body: "We team up and turn ideas into impactful products.",
-      link: {
-        label: "See what we’re building",
-        href: "#inspired",
-      },
-    },
-    {
       title: "We explore",
       body: "This year, we’re curious about technology you can feel.",
       link: {
         label: "See our themes",
         href: "#themes",
+      },
+    },
+    {
+      title: "We build",
+      body: "We team up and turn ideas into impactful products.",
+      link: {
+        label: "See what we’re building",
+        href: "#inspired",
       },
     },
     {
