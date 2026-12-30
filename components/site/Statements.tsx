@@ -5,13 +5,13 @@ import type { NewHomepage } from "@/lib/sanity/new-site";
 import Picture from "./Picture";
 import SiteLink from "./SiteLink";
 
-/** The opening lines of the homepage. One is always open. */
+/** The opening lines of the homepage. All start closed, and one opens at a time. */
 export default function Statements({
   items,
 }: {
   items: NewHomepage["doorways"];
 }) {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
   return items.map((item, index) => {
     const isOpen = index === open;
     return (
@@ -27,9 +27,12 @@ export default function Statements({
               type="button"
               aria-expanded={isOpen}
               aria-controls={`statement-${index}`}
-              onClick={() => setOpen(index)}
+              onClick={() => setOpen(isOpen ? -1 : index)}
             >
-              {item.title}
+              <span>{item.title}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v18M3 12h18" />
+              </svg>
             </button>
           </h2>
           <div className="statement-under" id={`statement-${index}`}>
