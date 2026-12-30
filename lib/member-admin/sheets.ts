@@ -321,36 +321,60 @@ function normalizeLinkedIn(value: string) {
   }
 }
 
+// The questions as the Google form asked them. The website saves its own talk
+// answers under the same headings, so both are read in the same way.
+export const TALK_QUESTIONS = {
+  name: "Full name",
+  email: "Email",
+  linkedin: "Linkedin profile",
+  location: "Where are you located? (e.g. London, Lagos)",
+  sharing: "What will you be sharing? What's the key insight or takeaway for attendees?",
+  why: "Why does this matter to you? We want to hear your genuine curiosity and passion",
+  visuals: "Will you be using slides or a visual aid?",
+};
+const WEBSITE_TALKS: WebsiteTab = "Website: give a talk";
+
 export async function getTalkSubmissions(members: Member[]): Promise<TalkSubmission[]> {
   const { talksSpreadsheetId } = config();
-  const rows = await readRange("'Form Responses 1'!A1:H114", talksSpreadsheetId);
-  const headers = rows[0] || [];
-  const column = (name: string) => headers.indexOf(name);
+  const [googleRows, websiteRows] = await Promise.all([
+    readRange("'Form Responses 1'!A1:H114", talksSpreadsheetId),
+    sheetTitles().then((titles) =>
+      titles.includes(WEBSITE_TALKS) ? readRange(`'${WEBSITE_TALKS}'!A1:I1000`) : [],
+    ),
+  ]);
   const peopleByEmail = new Map(members.map((member) => [member.email.trim().toLowerCase(), member.personId]));
   const peopleByLinkedIn = new Map<string, string[]>();
   for (const member of members) {
     const key = normalizeLinkedIn(member.linkedin);
     if (key) peopleByLinkedIn.set(key, [...(peopleByLinkedIn.get(key) || []), member.personId]);
   }
-  return rows.slice(1).flatMap((row, index) => {
+  const read = (rows: string[][], source: string) => rows.slice(1).flatMap((row, index) => {
+    const column = (name: string) => rows[0].indexOf(name);
     if (!row.some((value) => value?.trim())) return [];
-    const email = (row[column("Email")] || "").trim().toLowerCase();
-    const linkedin = row[column("Linkedin profile")] || "";
+    const email = (row[column(TALK_QUESTIONS.email)] || "").trim().toLowerCase();
+    const linkedin = row[column(TALK_QUESTIONS.linkedin)] || "";
     const emailMatch = peopleByEmail.get(email);
     const linkedinMatches = peopleByLinkedIn.get(normalizeLinkedIn(linkedin)) || [];
     const personId = emailMatch || (linkedinMatches.length === 1 ? linkedinMatches[0] : "");
     return [{
-      talkId: `talk-${index + 2}`,
+      talkId: `${source}-${index + 2}`,
       personId,
-      presenterName: row[column("Full name")] || "Name not provided",
+      presenterName: row[column(TALK_QUESTIONS.name)] || "Name not provided",
       linkedin,
-      location: row[column("Where are you located? (e.g. London, Lagos)")] || "",
-      title: row[column("What will you be sharing? What's the key insight or takeaway for attendees?")] || "Talk title not provided",
-      why: row[column("Why does this matter to you? We want to hear your genuine curiosity and passion")] || "",
-      format: row[column("Will you be using slides or a visual aid?")] || "",
-      submittedAt: row[column("Timestamp")] || "",
+      location: row[column(TALK_QUESTIONS.location)] || "",
+      title: row[column(TALK_QUESTIONS.sharing)] || "Talk title not provided",
+      why: row[column(TALK_QUESTIONS.why)] || "",
+      format: row[column(TALK_QUESTIONS.visuals)] || "",
+      submittedAt: row[column("Timestamp")] || row[column("Received at")] || "",
     }];
-  }).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  });
+  const newestFirst = (a: TalkSubmission, b: TalkSubmission) =>
+    b.submittedAt.localeCompare(a.submittedAt);
+  // The website took over from the Google form, so its answers come first.
+  return [
+    ...read(websiteRows, "website-talk").sort(newestFirst),
+    ...read(googleRows, "talk").sort(newestFirst),
+  ];
 }
 
 async function ensureMemberInterestsTab() {
@@ -454,13 +478,19 @@ export async function appendMemberInteraction(
   );
 }
 
+type WebsiteTab =
+  | "Website: join us"
+  | "Website: give a talk"
+  | "Website: field notes"
+  | "Website: work with us";
+
 /**
  * Keeps each website form in its own tab, one row per answer. Answers are saved
  * as plain text (RAW), so nothing a visitor types can run as a formula. The
  * People tab is never changed from here.
  */
 export async function appendWebsiteResponse(
-  tab: "Website: join us" | "Website: work with us",
+  tab: WebsiteTab,
   answers: Record<string, string>,
 ) {
   const headers = ["Response ID", "Received at", ...Object.keys(answers)];

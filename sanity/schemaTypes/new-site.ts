@@ -343,4 +343,44 @@ export const workWithUs = defineType({
   preview: { prepare: () => ({ title: "Work with us" }) },
 });
 
-export const newSiteTypes = [newHomepage, workWithUs, talk];
+const optionalPhoto = (name: string, title: string, description: string) =>
+  defineField({ ...photo(name, title), description, validation: undefined });
+
+export const aboutPage = defineType({
+  name: "aboutPage",
+  title: "About",
+  type: "document",
+  fields: [
+    line("heading", "Heading"),
+    paragraph("intro", "Introduction"),
+    optionalPhoto("photo", "Photo", "Leave empty to use one from the homepage."),
+    line("storyHeading", "Story heading"),
+    list(
+      "story",
+      "Story",
+      [
+        line("title", "Title", 80),
+        paragraph("body", "Text"),
+        optionalPhoto("photo", "Photo", "Leave empty to show no photo."),
+      ],
+      6,
+    ),
+    line("beliefsHeading", "Beliefs heading"),
+    list(
+      "beliefs",
+      "Beliefs",
+      [line("title", "Belief", 80), paragraph("body", "Description", 200)],
+      6,
+    ),
+    line("founderHeading", "Founder heading"),
+    paragraph("founderBody", "Founder's words (leave an empty line between paragraphs)", 1200),
+    line("founderName", "Name and role", 100),
+    optionalPhoto("founderPhoto", "Founder photo", "Leave empty to use the photo from Nkechi's talk."),
+    link("founderLink", "Founder link"),
+    line("closingHeading", "Closing heading"),
+    link("closingLink", "Closing button"),
+  ],
+  preview: { prepare: () => ({ title: "About" }) },
+});
+
+export const newSiteTypes = [newHomepage, workWithUs, aboutPage, talk];

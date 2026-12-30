@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
+import { TalkForm } from "@/components/site/Forms";
 import Header from "@/components/site/Header";
-import SiteLink from "@/components/site/SiteLink";
-import { TALK_FORM } from "@/app/config";
 
 export const metadata: Metadata = {
   title: "Give a talk | Pivotech",
@@ -10,8 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/submit" },
 };
 
-// Both /submit and /submit?type=talk show the single active form. A selector is
-// deliberately deferred until there is a second approved form (issue #7).
+// The same form opens under “Give a talk” at the bottom of the homepage.
 export default function SubmitPage() {
   return (
     <>
@@ -27,19 +25,12 @@ export default function SubmitPage() {
             </p>
           </div>
         </section>
-        <section className="section quiet gutter">
-          <p className="form-note">
+        <section className="section bold gutter talk-offer">
+          <p className="lead">
             A product, a research question, a side project, or a lesson from your
             work: tell us what you’d like to share and why it matters to you.
           </p>
-          <SiteLink href={TALK_FORM.href}>Open the form in its own window</SiteLink>
-          <iframe
-            src={TALK_FORM.embedUrl}
-            title="Pivotech talk submission form"
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="form-frame"
-          />
+          <TalkForm />
         </section>
       </main>
     </>

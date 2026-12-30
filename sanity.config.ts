@@ -5,7 +5,7 @@ import { schemaTypes } from "./sanity/schemaTypes";
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
 const dataset = process.env.SANITY_STUDIO_DATASET;
-const singletons = ["homepage", "siteSettings", "newHomepage", "workWithUs"];
+const singletons = ["homepage", "siteSettings", "newHomepage", "workWithUs", "aboutPage"];
 if (!projectId || !dataset)
   throw new Error(
     "Set SANITY_STUDIO_PROJECT_ID and SANITY_STUDIO_DATASET before starting Studio. See docs/sanity-setup.md.",
@@ -49,6 +49,12 @@ export default defineConfig({
               .id("workWithUs")
               .child(
                 S.document().schemaType("workWithUs").documentId("workWithUs"),
+              ),
+            S.listItem()
+              .title("About")
+              .id("aboutPage")
+              .child(
+                S.document().schemaType("aboutPage").documentId("aboutPage"),
               ),
             S.divider(),
             ...S.documentTypeListItems().filter(

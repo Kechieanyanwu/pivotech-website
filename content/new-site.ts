@@ -1,4 +1,4 @@
-import type { NewHomepage, WorkWithUs } from "../lib/sanity/new-site";
+import type { AboutPage, NewHomepage, WorkWithUs } from "../lib/sanity/new-site";
 
 // The approved words, used until the same page is published in Sanity.
 // Photos and talks are never kept here: this repository is public, and people
@@ -60,7 +60,7 @@ export const defaultNewHomepage: NewHomepage = {
       body: "We’re researching the apps people are building to meet up, play and stay close. Exploring this too? We’d love to hear from you.",
       link: {
         label: "Share your notes",
-        href: "#join",
+        href: "#field-note-relationships",
       },
     },
   ],
@@ -82,7 +82,7 @@ export const defaultNewHomepage: NewHomepage = {
       body: "We’re noticing a rise in builders using technology to improve the way we relate and connect. Building something like this? Come talk to us about it.",
       link: {
         label: "Share your notes",
-        href: "#join",
+        href: "#field-note-relationships",
       },
     },
     {
@@ -91,7 +91,7 @@ export const defaultNewHomepage: NewHomepage = {
       body: "We’re curious about the infrastructure making finance faster, and newer ways of creating wealth. If you’re curious or building something, we’d love to hear from you.",
       link: {
         label: "Tell us about it",
-        href: "#join",
+        href: "#field-note-money",
       },
     },
   ],
@@ -203,5 +203,53 @@ export const defaultWorkWithUs: WorkWithUs = {
   closingLink: {
     label: "Start a conversation",
     href: "#talk",
+  },
+};
+
+// Without their own photos, these sections borrow published ones (see the About page).
+export const defaultAboutPage: AboutPage = {
+  heading: "Come with an idea. Leave with something real.",
+  intro: "Pivotech is a community of curious and ambitious technologists in London and Lagos. We meet, swap ideas and turn them into products together.",
+  storyHeading: "How we got here",
+  story: [
+    {
+      title: "First, we talked",
+      body: "It began with small salons, where builders geeked out over what they were learning, curious about and making.",
+    },
+    {
+      title: "Then, we built",
+      body: "In April 2026, six people gave up a Saturday for our first Build Session, and turned ideas into working products.",
+    },
+    {
+      title: "Then, we showed people",
+      body: "That July, three teams stood up at our first Demo Day and showed the room what they’d made.",
+    },
+  ],
+  beliefsHeading: "What we believe",
+  beliefs: [
+    {
+      title: "Meeting is only the start",
+      body: "We talk, connect and learn. Then we go and make something.",
+    },
+    {
+      title: "Technology should make life better",
+      body: "It can improve the way we live, and the way we are with each other.",
+    },
+    {
+      title: "Ambitious can still feel warm",
+      body: "We take the work seriously, without taking ourselves too seriously.",
+    },
+  ],
+  founderHeading: "Hi, I’m Nkechi",
+  founderBody: "I’m a technologist, and the founder of Pivotech.\n\nI believe that when you bring ambitious, curious people together, something magical happens. And I believe in your ability to say: I have this idea, this is how I want the world to feel, and I’m going to take a step towards it.\n\nEverything we do is here to help you take that step.",
+  founderName: "Nkechi Anyanwu, founder",
+  founderLink: {
+    label: "Say hello on LinkedIn",
+    href: "https://www.linkedin.com/in/nkechianyanwu/",
+  },
+  closingHeading: "Sound like your kind of people?",
+  closingLink: {
+    label: "Join us",
+    href: "/#join",
   },
 };
