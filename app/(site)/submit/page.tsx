@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function SubmitPage() {
   return (
     <>
-      <Header />
+      <Header current="/submit" />
       <main id="main">
         <section className="page-opening page-opening-long gutter">
           <h1>What would you share with the room?</h1>
@@ -31,8 +31,6 @@ export default function SubmitPage() {
           <p className="form-note">
             A product, a research question, a side project, or a lesson from your
             work: tell us what you’d like to share and why it matters to you.
-            This form is hosted by Google Forms, and your answers go to the
-            Pivotech team.
           </p>
           <SiteLink href={TALK_FORM.href}>Open the form in its own window</SiteLink>
           <iframe

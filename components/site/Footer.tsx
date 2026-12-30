@@ -17,7 +17,6 @@ export default async function Footer() {
         />
       </Link>
       <nav aria-label="More from Pivotech">
-        <SiteLink href="/submit" className="">Give a talk</SiteLink>
         <SiteLink href={settings.instagram} className="">Instagram</SiteLink>
         <SiteLink href={settings.linkedin} className="">LinkedIn</SiteLink>
         <SiteLink href={settings.substack} className="">Substack</SiteLink>

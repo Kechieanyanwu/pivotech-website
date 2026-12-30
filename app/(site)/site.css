@@ -183,9 +183,11 @@ html:has(.site) { scroll-behavior: smooth; }
 .form-note { max-width: 60ch; }
 .form-frame { width: 100%; height: 1850px; margin-top: var(--space-28); border: 0; background: var(--color-surface-card); }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .site-header { flex-wrap: wrap; }
   .site-header nav { order: 3; width: 100%; gap: 0 20px; }
+}
+@media (max-width: 760px) {
   .site-footer { flex-direction: column; align-items: flex-start; }
   .site-footer nav { gap: 0 20px; }
   .form-frame { height: 2200px; }
@@ -194,4 +196,3 @@ html:has(.site) { scroll-behavior: smooth; }
   html:has(.site) { scroll-behavior: auto; }
   .site *, .site *::before, .site *::after { transition: none !important; }
 }
-@media (max-width: 480px) { .site-header nav { gap: 0; justify-content: space-between; } .site-header nav a { font-size: 15px; } }
