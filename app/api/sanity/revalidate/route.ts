@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
         "communityProject",
         "newHomepage",
         "workWithUs",
+        "aboutPage",
         "talk",
       ].includes(body._type)
     ) {

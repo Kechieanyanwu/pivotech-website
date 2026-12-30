@@ -51,7 +51,8 @@ const readPublished = unstable_cache(
     process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "",
     process.env.NEXT_PUBLIC_SANITY_DATASET ?? "",
   ],
-  { revalidate: 3600, tags: ["site-content"] },
+  // The webhook refreshes this at once; this is for anything it does not cover.
+  { revalidate: 300, tags: ["site-content"] },
 );
 
 export const getNewSite = cache(async () => {
