@@ -149,7 +149,7 @@ export const defaultNewHomepage: NewHomepage = {
     },
   ],
   joinHeading: "Come and be part of it",
-  joinBody: "You don’t need a finished idea, or to write code. Tell us what you’re curious about, and we’ll tell you where to start.",
+  joinBody: "Whether you’re deep in a build or still exploring an idea, come build with us. Join our ecosystem, show us what you’re working on, or share what you’re exploring.",
 };
 
 export const defaultWorkWithUs: WorkWithUs = {
