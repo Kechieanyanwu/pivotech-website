@@ -5,7 +5,7 @@ import { schemaTypes } from "./sanity/schemaTypes";
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
 const dataset = process.env.SANITY_STUDIO_DATASET;
-const singletons = ["homepage", "siteSettings", "newHomepage", "workWithUs", "aboutPage"];
+const singletons = ["homepage", "siteSettings", "newHomepage", "workWithUs", "aboutPage", "homeAssistantPage"];
 if (!projectId || !dataset)
   throw new Error(
     "Set SANITY_STUDIO_PROJECT_ID and SANITY_STUDIO_DATASET before starting Studio. See docs/sanity-setup.md.",
@@ -55,6 +55,14 @@ export default defineConfig({
               .id("aboutPage")
               .child(
                 S.document().schemaType("aboutPage").documentId("aboutPage"),
+              ),
+            S.listItem()
+              .title("Home assistant build")
+              .id("homeAssistantPage")
+              .child(
+                S.document()
+                  .schemaType("homeAssistantPage")
+                  .documentId("homeAssistantPage"),
               ),
             S.divider(),
             ...S.documentTypeListItems().filter(

@@ -31,6 +31,12 @@ const query = `{
     founderHeading, founderBody, founderName, ${photo("founderPhoto")}, founderLink,
     closingHeading, closingLink
   },
+  "build": *[_type == "homeAssistantPage" && _id == "homeAssistantPage"][0]{
+    heading, intro, ${photo()}, examplesHeading, examples[]{title, body},
+    sessions[]{date, title, body}, sessionsNote,
+    kitHeading, kitIntro, kitPrice, kit[]{title, price}, kitNote, ${photo("kitPhoto")},
+    interestHeading, interestIntro, interestNote
+  },
   "talks": *[_type == "talk" && visible == true] | order(displayOrder asc, date desc, _id asc){
     "id": _id, speaker, speakerUrl, title, event, city, date, ${photo()},
     aboutLabel, projectName, projectUrl, about, recordingUrl
@@ -47,7 +53,7 @@ const readPublished = unstable_cache(
       ),
     ),
   [
-    "sanity-new-site-v3",
+    "sanity-new-site-v4",
     process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "",
     process.env.NEXT_PUBLIC_SANITY_DATASET ?? "",
   ],

@@ -1,16 +1,22 @@
 "use server";
 
 import {
+  BUILD_SETUP,
+  buildInterestSchema,
+  BUYING_KIT,
   emptyForm,
   enquirySchema,
   FIELD_NOTE_THEMES,
   fieldNoteSchema,
+  HARDWARE_EXPERIENCE,
   joinSchema,
   readForm,
   talkOfferSchema,
   type FormState,
 } from "@/lib/website-forms";
 import { appendWebsiteResponse, TALK_QUESTIONS } from "@/lib/member-admin/sheets";
+import { sessionCount, shortDate } from "@/lib/build-dates";
+import { getNewSite } from "@/lib/sanity/new-site-content";
 import { CONVERSATIONS_LINK } from "@/app/config";
 
 const sent = (message: string): FormState => ({
@@ -136,6 +142,46 @@ export async function startConversation(
   return save(
     "Website: work with us",
     { Name: name, Email: email, "What they would like to build": build },
+    result.values,
+    thanks,
+  );
+}
+
+export async function joinTheBuild(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const thanks =
+    "Thank you, we’ve got it. We’ll write to you when dates and places are confirmed.";
+  if (form.get("website")) return sent(thanks); // Only bots see this field.
+  const result = readForm(buildInterestSchema, form);
+  if (!result.ok) return fix(result.values, result.errors);
+  const { data } = result;
+  // The dates can change, so each answer keeps the ones that were on offer.
+  const offered = (await getNewSite()).build.sessions.map(({ date }) => date);
+  const dates = offered.filter((date) => data.dates.includes(date));
+  if (data.commit === "some" && dates.length === 0)
+    return fix(result.values, { dates: "Tick the ones you could make" });
+  return save(
+    "Website: home assistant build",
+    {
+      Name: data.name,
+      Email: data.email,
+      "Hardware experience": HARDWARE_EXPERIENCE[data.experience],
+      "What they have already": data.have.map((item) => BUILD_SETUP[item]).join("; "),
+      "Their setup": data.setup,
+      "Buying the hardware": BUYING_KIT[data.buying],
+      "Can they commit to every session": {
+        all: `Yes, all ${sessionCount(offered.length)}`,
+        some: "Not all of them",
+        unsure: "Not sure yet",
+      }[data.commit],
+      "Dates they could make": (data.commit === "all" ? offered : data.commit === "some" ? dates : [])
+        .map(shortDate)
+        .join(", "),
+      "Dates offered when they answered": offered.map(shortDate).join(", "),
+      "What they would want theirs to do": data.want,
+    },
     result.values,
     thanks,
   );

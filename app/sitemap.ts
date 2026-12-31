@@ -14,6 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: 'https://pivotech.io/home-assistant',
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
       url: 'https://pivotech.io/about',
       changeFrequency: 'monthly',
       priority: 0.8,

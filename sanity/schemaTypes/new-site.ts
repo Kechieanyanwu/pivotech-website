@@ -382,4 +382,54 @@ export const aboutPage = defineType({
   preview: { prepare: () => ({ title: "About" }) },
 });
 
-export const newSiteTypes = [newHomepage, workWithUs, aboutPage, talk];
+const COUNT_HINT = "Write {number} where the number of sessions should go, and it stays right if you add or remove one.";
+
+export const homeAssistantPage = defineType({
+  name: "homeAssistantPage",
+  title: "Home assistant build",
+  type: "document",
+  fields: [
+    line("heading", "Heading"),
+    { ...paragraph("intro", "Introduction"), description: COUNT_HINT },
+    optionalPhoto("photo", "Photo", "Leave empty to use the one from Work with us."),
+    defineField({
+      ...list(
+        "sessions",
+        "Sessions",
+        [
+          defineField({
+            name: "date",
+            title: "Date",
+            type: "date",
+            validation: (rule) => rule.required(),
+          }),
+          line("title", "Title", 80),
+          paragraph("body", "What happens", 200),
+        ],
+        8,
+      ),
+      description:
+        "Add or remove a session and the page and form update their dates and how many Saturdays there are.",
+    }),
+    line("sessionsNote", "Line under the sessions", 200, COUNT_HINT),
+    line("examplesHeading", "Examples heading"),
+    list(
+      "examples",
+      "Examples",
+      [line("title", "What you could say", 80), paragraph("body", "Description", 200)],
+      6,
+    ),
+    line("kitHeading", "Kit heading"),
+    paragraph("kitIntro", "Kit introduction"),
+    line("kitPrice", "Kit price, as the form says it", 40, "For example about £190."),
+    list("kit", "Kit", [line("title", "Item", 120), line("price", "Price", 20)], 8),
+    paragraph("kitNote", "Line under the kit"),
+    optionalPhoto("kitPhoto", "Kit photo", "Leave empty to use the one from the In your home theme."),
+    line("interestHeading", "Form heading"),
+    paragraph("interestIntro", "Form introduction"),
+    paragraph("interestNote", "Line under the form introduction"),
+  ],
+  preview: { prepare: () => ({ title: "Home assistant build" }) },
+});
+
+export const newSiteTypes = [newHomepage, workWithUs, aboutPage, homeAssistantPage, talk];

@@ -482,7 +482,8 @@ type WebsiteTab =
   | "Website: join us"
   | "Website: give a talk"
   | "Website: field notes"
-  | "Website: work with us";
+  | "Website: work with us"
+  | "Website: home assistant build";
 
 /**
  * Keeps each website form in its own tab, one row per answer. Answers are saved
