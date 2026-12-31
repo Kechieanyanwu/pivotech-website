@@ -23,6 +23,7 @@ export async function POST(request: NextRequest) {
         "newHomepage",
         "workWithUs",
         "aboutPage",
+        "homeAssistantPage",
         "talk",
       ].includes(body._type)
     ) {

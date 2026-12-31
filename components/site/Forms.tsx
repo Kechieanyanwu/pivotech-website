@@ -1,14 +1,22 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef } from "react";
-import { emptyForm, type FormState } from "@/lib/website-forms";
+import { sessionCount, shortDate } from "@/lib/build-dates";
+import {
+  BUILD_SETUP,
+  BUYING_KIT,
+  emptyForm,
+  FIELD_NOTE_THEMES,
+  HARDWARE_EXPERIENCE,
+  type FormState,
+} from "@/lib/website-forms";
 import {
   joinPivotech,
+  joinTheBuild,
   offerTalk,
   shareFieldNote,
   startConversation,
 } from "@/app/(site)/actions";
-import { FIELD_NOTE_THEMES } from "@/lib/website-forms";
 
 type FieldProps = {
   name: string;
@@ -66,6 +74,45 @@ function Field({
         </p>
       )}
     </div>
+  );
+}
+
+function Choices({
+  name,
+  label,
+  options,
+  state,
+  hint,
+  many = false,
+}: {
+  name: string;
+  label: string;
+  options: Record<string, string>;
+  state: FormState;
+  hint?: string;
+  many?: boolean;
+}) {
+  const id = useId();
+  const error = state.errors[name];
+  const chosen = (state.values[name] ?? "").split(", ");
+  return (
+    <fieldset
+      className="field choices"
+      aria-describedby={
+        [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") ||
+        undefined
+      }
+    >
+      <legend>{label}</legend>
+      {hint && <p className="small" id={`${id}-hint`}>{hint}</p>}
+      {Object.entries(options).map(([value, words]) => (
+        <label key={value}>
+          <input type={many ? "checkbox" : "radio"} name={name} value={value} defaultChecked={chosen.includes(value)} data-invalid={Boolean(error)} />
+          {words}
+        </label>
+      ))}
+      {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
+    </fieldset>
   );
 }
 
@@ -164,18 +211,7 @@ export function FieldNoteForm() {
             <Field name="name" label="Your name" autoComplete="name" max={120} state={state} />
             <Field name="email" label="Email" type="email" autoComplete="email" max={200} state={state} />
           </div>
-          <fieldset className="field choices" aria-describedby={state.errors.theme && "theme-error"}>
-            <legend>What is it about?</legend>
-            {Object.entries(FIELD_NOTE_THEMES).map(([value, label]) => (
-              <label key={value}>
-                <input type="radio" name="theme" value={value} defaultChecked={state.values.theme === value} data-invalid={Boolean(state.errors.theme)} />
-                {label}
-              </label>
-            ))}
-            {state.errors.theme && (
-              <p className="field-error" id="theme-error">{state.errors.theme}</p>
-            )}
-          </fieldset>
+          <Choices name="theme" label="What is it about?" options={FIELD_NOTE_THEMES} state={state} />
           <Field name="note" label="What are you researching, building or noticing?" rows={4} max={3000} state={state} />
           <Field name="link" label="A link we should see (optional)" max={500} required={false} state={state} />
         </>
@@ -194,6 +230,37 @@ export function EnquiryForm() {
             <Field name="email" label="Email" type="email" autoComplete="email" max={200} state={state} />
           </div>
           <Field name="build" label="What would you like to build, and when do you need it?" rows={4} max={3000} state={state} />
+        </>
+      )}
+    </FormShell>
+  );
+}
+
+export function BuildInterestForm({
+  dates,
+  kitPrice,
+}: {
+  dates: string[];
+  kitPrice: string;
+}) {
+  const count = sessionCount(dates.length);
+  return (
+    <FormShell action={joinTheBuild} button="Tell us you’re interested">
+      {(state) => (
+        <>
+          <div className="field-pair">
+            <Field name="name" label="Your name" autoComplete="name" max={120} state={state} />
+            <Field name="email" label="Email" type="email" autoComplete="email" max={200} state={state} />
+          </div>
+          <Choices name="experience" label="Have you made anything with hardware before?" hint="Any answer is fine. We’ll use it to pair people up." options={HARDWARE_EXPERIENCE} state={state} />
+          <Choices many name="have" label="What do you have already?" hint="Tick any that apply." options={BUILD_SETUP} state={state} />
+          <Field name="setup" label="Tell us about your setup (optional)" rows={2} max={1000} required={false} state={state} hint="Which Raspberry Pi, for example, or what your home already runs on." />
+          <Choices name="buying" label="Will you be buying the hardware?" hint={`The kit is ${kitPrice} and yours to keep. Please don’t buy anything yet.`} options={BUYING_KIT} state={state} />
+          <div className="commit">
+            <Choices name="commit" label={`Can you commit to all ${count} Saturdays?`} options={{ all: `Yes, all ${count}`, some: "Not all of them", unsure: "Not sure yet" }} state={state} />
+            <Choices many name="dates" label="Which could you make?" options={Object.fromEntries(dates.map((date) => [date, shortDate(date)]))} state={state} />
+          </div>
+          <Field name="want" label="What would you want yours to do? (optional)" rows={3} max={2000} required={false} state={state} hint="A rough idea is fine. It helps us plan the sessions around what people want to make." />
         </>
       )}
     </FormShell>

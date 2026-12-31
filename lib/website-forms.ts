@@ -60,6 +60,46 @@ export const fieldNoteSchema = z.object({
   link: optionalAnswer(500),
 });
 
+export const HARDWARE_EXPERIENCE = {
+  none: "Not yet",
+  some: "A little",
+  lots: "Yes, plenty",
+};
+export const BUILD_SETUP = {
+  laptop: "A laptop I can bring",
+  pi: "A Raspberry Pi",
+  device: "A smart plug, light or speaker",
+  assistant: "A Home Assistant setup",
+};
+export const BUYING_KIT = {
+  yes: "Yes, I’ll buy the kit",
+  have: "I have what I need",
+  hard: "I’d find the cost hard",
+  unsure: "Not sure yet",
+};
+const choice = <T extends Record<string, string>>(options: T, missing: string) =>
+  z.enum(Object.keys(options) as (keyof T & string)[], missing);
+/** Ticked boxes arrive as one answer, for example “laptop, pi”. */
+const ticked = (value: string) => value.split(", ").filter(Boolean);
+
+export const buildInterestSchema = z.object({
+  name,
+  email,
+  experience: choice(HARDWARE_EXPERIENCE, "Choose the closest one"),
+  have: z
+    .string()
+    .transform(ticked)
+    .pipe(z.array(choice(BUILD_SETUP, "Choose from the list"))),
+  setup: optionalAnswer(1000),
+  buying: choice(BUYING_KIT, "Choose the closest one"),
+  commit: z.enum(["all", "some", "unsure"], "Choose the closest one"),
+  dates: z
+    .string()
+    .transform(ticked)
+    .pipe(z.array(z.iso.date()).max(12)),
+  want: optionalAnswer(2000),
+});
+
 export const enquirySchema = z.object({
   name,
   email,
@@ -82,8 +122,8 @@ export const emptyForm: FormState = {
 export function readForm<T extends z.ZodObject>(schema: T, form: FormData) {
   const values = Object.fromEntries(
     Object.keys(schema.shape).map((key) => {
-      const value = form.get(key);
-      return [key, typeof value === "string" ? value : ""];
+      const answers = form.getAll(key).filter((value) => typeof value === "string");
+      return [key, answers.join(", ")];
     }),
   );
   const result = schema.safeParse(values);

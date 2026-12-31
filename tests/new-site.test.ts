@@ -2,17 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   defaultAboutPage,
+  defaultHomeAssistantPage,
   defaultNewHomepage,
   defaultWorkWithUs,
 } from "../content/new-site";
 import {
   aboutPageSchema,
+  homeAssistantPageSchema,
   newHomepageSchema,
   normalizeNewSite,
   talkEvent,
   workWithUsSchema,
 } from "../lib/sanity/new-site";
+import { allDates, longDate, withCount } from "../lib/build-dates";
 import {
+  buildInterestSchema,
   enquirySchema,
   fieldNoteSchema,
   joinSchema,
@@ -41,6 +45,7 @@ test("the approved words follow the same rules as Sanity", () => {
   assert.ok(newHomepageSchema.safeParse(defaultNewHomepage).success);
   assert.ok(workWithUsSchema.safeParse(defaultWorkWithUs).success);
   assert.ok(aboutPageSchema.safeParse(defaultAboutPage).success);
+  assert.ok(homeAssistantPageSchema.safeParse(defaultHomeAssistantPage).success);
 });
 
 test("an empty Sanity shows the approved words, with no photos or talks", () => {
@@ -48,6 +53,7 @@ test("an empty Sanity shows the approved words, with no photos or talks", () => 
   assert.equal(site.home, defaultNewHomepage);
   assert.equal(site.work, defaultWorkWithUs);
   assert.equal(site.about, defaultAboutPage);
+  assert.equal(site.build, defaultHomeAssistantPage);
   assert.deepEqual(site.talks, []);
   assert.deepEqual(site.unfinished, []);
   assert.doesNotMatch(JSON.stringify(site), /"photo"|"crowd"/);
@@ -134,4 +140,36 @@ test("a field note needs one of the themes", () => {
     assert.ok(!result.ok);
     assert.deepEqual(result.errors, { theme: "Choose the closest one" });
   }
+});
+
+test("build sessions are put in date order, and one can be taken out", () => {
+  const [first, second, third] = defaultHomeAssistantPage.sessions;
+  const { build, unfinished } = normalizeNewSite({
+    build: { ...defaultHomeAssistantPage, sessions: [third, first, second] },
+  });
+  assert.deepEqual(unfinished, []);
+  assert.deepEqual(build.sessions, [first, second, third]);
+});
+
+test("build dates read naturally", () => {
+  const dates = defaultHomeAssistantPage.sessions.map(({ date }) => date);
+  assert.equal(allDates(dates), "20 and 27 February, 6 and 13 March 2027");
+  assert.equal(allDates(dates.slice(0, 3)), "20 and 27 February, 6 March 2027");
+  assert.equal(allDates(["2026-12-19", "2027-01-02"]), "19 December 2026, 2 January 2027");
+  assert.equal(withCount("Make all {number}", 3), "Make all three");
+  assert.equal(longDate(dates[0]), "Saturday 20 February");
+});
+
+test("the build form reads ticked boxes and asks for the main answers", () => {
+  const answers = form({ name: "Ada", email: "ada@example.com", experience: "none", buying: "hard", commit: "some" });
+  for (const item of ["laptop", "pi"]) answers.append("have", item);
+  answers.append("dates", "2027-02-20");
+  const result = readForm(buildInterestSchema, answers);
+  assert.ok(result.ok);
+  assert.deepEqual(result.data.have, ["laptop", "pi"]);
+  assert.deepEqual(result.data.dates, ["2027-02-20"]);
+  assert.equal(result.values.have, "laptop, pi");
+  const empty = readForm(buildInterestSchema, form({ have: "yacht" }));
+  assert.ok(!empty.ok);
+  assert.deepEqual(Object.keys(empty.errors).sort(), ["buying", "commit", "email", "experience", "have", "name"]);
 });

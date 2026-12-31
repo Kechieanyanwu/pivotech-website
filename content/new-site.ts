@@ -1,4 +1,4 @@
-import type { AboutPage, NewHomepage, WorkWithUs } from "../lib/sanity/new-site";
+import type { AboutPage, HomeAssistantPage, NewHomepage, WorkWithUs } from "../lib/sanity/new-site";
 
 // The approved words, used until the same page is published in Sanity.
 // Photos and talks are never kept here: this repository is public, and people
@@ -47,7 +47,7 @@ export const defaultNewHomepage: NewHomepage = {
       body: "We’re learning what it takes to build our own home assistants from the hardware up.",
       link: {
         label: "Join the build",
-        href: "#join",
+        href: "/home-assistant",
       },
     },
     {
@@ -69,7 +69,7 @@ export const defaultNewHomepage: NewHomepage = {
       body: "We’re building our own home assistants this year, from the hardware up.",
       link: {
         label: "Join the build",
-        href: "#on",
+        href: "/home-assistant",
       },
     },
     {
@@ -148,8 +148,8 @@ export const defaultNewHomepage: NewHomepage = {
       body: "Outdoors, under the lights.",
     },
   ],
-  joinHeading: "Come and be part of it",
-  joinBody: "You don’t need a finished idea, or to write code. Tell us what you’re curious about, and we’ll tell you where to start.",
+  joinHeading: "Join our ecosystem",
+  joinBody: "Whether you’re deep in a build or still exploring an idea, come build with us. Join our ecosystem, show us what you’re working on, or share what you’re exploring.",
 };
 
 export const defaultWorkWithUs: WorkWithUs = {
@@ -248,4 +248,70 @@ export const defaultAboutPage: AboutPage = {
     label: "Join us",
     href: "/#join",
   },
+};
+
+// The number of sessions and their dates come from the sessions listed here.
+export const defaultHomeAssistantPage: HomeAssistantPage = {
+  heading: "Build your own home assistant",
+  intro: "Spend {number} Saturday afternoons in London with a small group, building a personal AI assistant that can do things in your home as well as on your screen.",
+  examplesHeading: "By the end, you could say",
+  examples: [
+    {
+      title: "“Turn the lamp off.”",
+      body: "It hears you, works out what you mean and does it, starting with one smart plug.",
+    },
+    {
+      title: "“What’s on my calendar today?”",
+      body: "It looks at your day and tells you out loud.",
+    },
+    {
+      title: "Then whatever you’d like",
+      body: "Once the basics work, the rest is up to you. That’s the part we’re most curious about.",
+    },
+  ],
+  sessions: [
+    {
+      date: "2027-02-20",
+      title: "Explore and design",
+      body: "Set up your Raspberry Pi and decide what yours should do.",
+    },
+    {
+      date: "2027-02-27",
+      title: "Build",
+      body: "Get it switching a smart plug on and off.",
+    },
+    {
+      date: "2027-03-06",
+      title: "Build",
+      body: "Give it a voice, and let it read your calendar.",
+    },
+    {
+      date: "2027-03-13",
+      title: "Show and tell",
+      body: "Finish it your way, then show the group.",
+    },
+  ],
+  sessionsTime: "12 to 4pm",
+  sessionsNote: "We’ll meet from 12 to 4pm each week, with food and drinks on us. Each session picks up where the last one stopped, so it’s best if you can make all {number}.",
+  kitHeading: "What you’ll need",
+  kitIntro: "A laptop, a phone and some curiosity. You don’t need any hardware experience. You buy your own kit, about £190 in all, and it’s yours to keep.",
+  kitPrice: "about £190",
+  kit: [
+    {
+      title: "A Raspberry Pi 5 starter kit, the small computer your assistant runs on",
+      price: "£162",
+    },
+    {
+      title: "A smart plug, so it has something to control",
+      price: "£10",
+    },
+    {
+      title: "A USB microphone and a small speaker",
+      price: "£16",
+    },
+  ],
+  kitNote: "Please don’t buy anything yet. We’ll send you the exact list once you have a place. You’ll also pay a few pounds for the AI your assistant uses.",
+  interestHeading: "Fancy joining us?",
+  interestIntro: "Tell us a little about you. It isn’t a booking, so you’re not committing to anything yet.",
+  interestNote: "We’re keeping the group small, so everyone gets help when they’re stuck. We’ll write to you when dates and places are confirmed.",
 };
