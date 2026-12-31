@@ -148,7 +148,7 @@ export const defaultNewHomepage: NewHomepage = {
       body: "Outdoors, under the lights.",
     },
   ],
-  joinHeading: "Come and be part of it",
+  joinHeading: "Join our ecosystem",
   joinBody: "Whether you’re deep in a build or still exploring an idea, come build with us. Join our ecosystem, show us what you’re working on, or share what you’re exploring.",
 };
 
