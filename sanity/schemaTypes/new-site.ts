@@ -411,7 +411,8 @@ export const homeAssistantPage = defineType({
       description:
         "Add or remove a session and the page and form update their dates and how many Saturdays there are.",
     }),
-    line("sessionsNote", "Line under the sessions", 200, COUNT_HINT),
+    line("sessionsTime", "Time", 40, "Shown after the dates, for example 12 to 4pm."),
+    { ...paragraph("sessionsNote", "Line under the sessions"), description: COUNT_HINT },
     line("examplesHeading", "Examples heading"),
     list(
       "examples",

@@ -40,7 +40,7 @@ export default async function HomeAssistantPage() {
             <div>
               <p className="lead">{withCount(build.intro, dates.length)}</p>
               <div>
-                <p className="label">Planned for {allDates(dates)}</p>
+                <p className="label">Planned for {allDates(dates)}, {build.sessionsTime}</p>
                 <SiteLink href="#interest" className="button">I’m interested</SiteLink>
               </div>
             </div>

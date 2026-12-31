@@ -176,7 +176,8 @@ export const homeAssistantPageSchema = z.object({
     .max(8)
     .transform((all) => all.toSorted((a, b) => a.date.localeCompare(b.date)))
     .refine((all) => new Set(all.map(({ date }) => date)).size === all.length),
-  sessionsNote: text(200),
+  sessionsTime: text(40),
+  sessionsNote: text(300),
   kitHeading: text(120),
   kitIntro: text(300),
   kitPrice: text(40),

@@ -33,7 +33,7 @@ const query = `{
   },
   "build": *[_type == "homeAssistantPage" && _id == "homeAssistantPage"][0]{
     heading, intro, ${photo()}, examplesHeading, examples[]{title, body},
-    sessions[]{date, title, body}, sessionsNote,
+    sessions[]{date, title, body}, sessionsTime, sessionsNote,
     kitHeading, kitIntro, kitPrice, kit[]{title, price}, kitNote, ${photo("kitPhoto")},
     interestHeading, interestIntro, interestNote
   },
@@ -53,7 +53,7 @@ const readPublished = unstable_cache(
       ),
     ),
   [
-    "sanity-new-site-v4",
+    "sanity-new-site-v5",
     process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "",
     process.env.NEXT_PUBLIC_SANITY_DATASET ?? "",
   ],
